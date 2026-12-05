@@ -201,8 +201,8 @@ api.get('/groupsnames', requireAccountsDb, groupCtrl.getGroupsNames)
 api.get('/groups', requireAccountsDb, groupCtrl.getGroups)
 api.get('/group/:groupId', auth(roles.All), groupCtrl.getGroup)
 api.get('/group/phenotype/:groupId', auth(roles.All), groupCtrl.getPhenotypeGroup)
-api.get('/group/medications/:groupId', groupCtrl.getMedicationsGroup)
-api.get('/group/questionnaires/:groupId', groupCtrl.getQuestionnairesGroup)
+api.get('/group/medications/:groupId', auth(roles.All), groupCtrl.getMedicationsGroup)
+api.get('/group/questionnaires/:groupId', auth(roles.All), groupCtrl.getQuestionnairesGroup)
 api.put('/group/medications/:userId', auth(roles.SuperAdmin), groupCtrl.updateMedicationsGroup)
 
 //medications
@@ -225,9 +225,9 @@ api.put('/medication/changenotes/:medicationId', auth(roles.OnlyUser), medicatio
 api.put('/medication/sideeffect/:medicationId', auth(roles.OnlyUser), medicationCtrl.sideeffect)
 api.post('/massivesdrugs/:patientId', auth(roles.OnlyUser), medicationCtrl.saveMassiveDrugs)
 
-api.get('/dose/:patientId', doseCtrl.getDoses)
+api.get('/dose/:patientId', auth(roles.All), doseCtrl.getDoses)
 api.post('/dose/:patientId', auth(roles.OnlyUser), doseCtrl.saveDose)
-api.post('/massiveseizuresdose/:patientId', doseCtrl.saveMassiveDose)
+api.post('/massiveseizuresdose/:patientId', auth(roles.OnlyUser), doseCtrl.saveMassiveDose)
 
 
 // seizuresCtrl routes, using the controller seizures, this controller has methods
@@ -252,13 +252,13 @@ api.post('/upload', auth(roles.OnlyUser), docsCtrl.uploadFile)
 api.post('/deleteBlob', auth(roles.OnlyUser), docsCtrl.deleteBlob)
 
 // weightinfo routes, using the controller socialinfo, this controller has methods
-api.get('/weight/:patientId', weightCtrl.getWeight)
+api.get('/weight/:patientId', auth(roles.All), weightCtrl.getWeight)
 api.get('/weights/:patientId', auth(roles.UserResearcher), weightCtrl.getHistoryWeight)
 api.post('/weight/:patientId', auth(roles.OnlyUser), weightCtrl.saveWeight)
 api.delete('/weight/:weightId', auth(roles.OnlyUser), weightCtrl.deleteWeight)//de momento no se usa
 
 // heighteinfo routes, using the controller socialinfo, this controller has methods
-api.get('/height/:patientId', heightCtrl.getHeight)
+api.get('/height/:patientId', auth(roles.All), heightCtrl.getHeight)
 api.get('/heights/:patientId', auth(roles.UserResearcher), heightCtrl.getHistoryHeight)
 api.post('/height/:patientId', auth(roles.OnlyUser), heightCtrl.saveHeight)
 api.delete('/height/:heightId', auth(roles.OnlyUser), heightCtrl.deleteHeight)//de momento no se usa
@@ -295,7 +295,7 @@ api.get('/group/configfile/:groupId', resourcesCtrl.getconfigFile)
 
 //services OPENAI
 api.post('/callopenai', auth(roles.All), corsWithOptions, openAIserviceCtrl.callOpenAi)
-api.post('/callopenai2', corsWithOptions, openAIserviceCtrl2.callOpenAi)
+api.post('/callopenai2', corsWithOptions, auth(roles.All), openAIserviceCtrl2.callOpenAi)
 api.post('/callbook', auth(roles.All), corsWithOptions, bookCtrl.callBook)
 
 //ruta privada
