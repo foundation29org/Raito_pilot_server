@@ -37,6 +37,9 @@ const bookCtrl = require('../services/book')
 const auth = require('../middlewares/auth')
 const sharedCtrl = require('../middlewares/shared')
 const roles = require('../middlewares/roles')
+const rateLimit = require('../middlewares/ratelimit')
+const limitPublic = rateLimit.limit(10, 15*60*1000)
+const limitLogin = rateLimit.limit(30, 15*60*1000)
 const cors = require('cors');
 const api = express.Router()
 const config= require('../config')
@@ -78,9 +81,9 @@ api.get('/health/db', function (req, res) {
 
 // user routes, using the controller user, this controller has methods
 //routes for login-logout
-api.post('/signwith', userCtrl.signWith)
+api.post('/signwith', limitLogin, userCtrl.signWith)
 // activarcuenta
-api.post('/sendEmail', userCtrl.sendEmail)
+api.post('/sendEmail', limitPublic, userCtrl.sendEmail)
 
 api.get('/users/:userId', auth(roles.All), userCtrl.getUser)
 api.get('/users/settings/:userId', auth(roles.All), userCtrl.getSettings)
@@ -161,7 +164,7 @@ api.get('/langs/', requireAccountsDb, langCtrl.getLangs)
 
 //Support
 api.post('/support/', auth(roles.UserClinicalSuperAdmin), supportCtrl.sendMsgSupport)
-api.post('/homesupport/', supportCtrl.sendMsgLogoutSupport)
+api.post('/homesupport/', limitPublic, supportCtrl.sendMsgLogoutSupport)
 api.get('/support/:userId', auth(roles.UserClinicalSuperAdmin), supportCtrl.getUserMsgs)
 
 //services f29azure
