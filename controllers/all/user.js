@@ -14,8 +14,10 @@ const jose = require('jose')
 
 function signWith(req, res) {
 	// attempt to authenticate user
-	req.body.email = (req.body.email).toLowerCase();
-	console.log(req.body)
+	if (typeof req.body.email !== 'string' || typeof req.body.password !== 'string' || !req.body.email.trim() || !req.body.password) {
+		return res.status(400).send({ message: 'Login failed' })
+	}
+	req.body.email = req.body.email.trim().toLowerCase();
 	User.getAuthenticated(req.body.email, req.body.password, async function (err, user, reason) {
 		if (err) return res.status(500).send({ message: err })
 
@@ -44,18 +46,20 @@ function signWith(req, res) {
 				lang: user.lang
 			})*/
 		} else {
+			// Solo se crea la cuenta si no existe. Con la clave incorrecta, bloqueada o con demasiados
+			// intentos, se rechaza: antes, si el correo existia, se daba el token igualmente.
+			if (reason !== User.failedLogin.NOT_FOUND) {
+				return res.status(401).send({ message: 'Login failed' })
+			}
 			req.body.email = (req.body.email).toLowerCase();
 			let randomstring = Math.random().toString(36).slice(-12);
 			const user = new User({
 				email: req.body.email,
 				password: req.body.password,
-				subrole: req.body.subrole,
 				userName: req.body.userName,
 				lastName: req.body.lastName,
 				confirmationCode: randomstring,
 				lang: req.body.lang,
-				group: req.body.group,
-				permissions: req.body.permissions,
 				provider: req.body.provider,
 				emailVerified: req.body.emailVerified,
 				platform: 'Raito'
@@ -71,16 +75,7 @@ function signWith(req, res) {
 						return res.status(500).send({ message: `Error creating the user: ${err}` })
 					}
 				} else {
-					const patient = await Patient.findOne({"createdBy": user2._id});
-					if(patient){
-						return res.status(200).send({
-							message: 'You have successfully logged in',
-							token: serviceAuth.createToken(user2),
-							lang: user2.lang
-						})
-					}else{
-						trySavePatient(user2, req, res)
-					}
+					return res.status(401).send({ message: 'Login failed' })
 				}
 			} catch (err) {
 				insights.error(err);
@@ -231,7 +226,16 @@ async function getSettings(req, res) {
 async function updateUser(req, res) {
 	try {
 		let userId = crypt.decrypt(req.params.userId);
-		let update = req.body
+		// Solo el propio usuario y solo los campos del perfil. Antes se aplicaba el cuerpo entero,
+		// y con el se podia cambiar el rol, el grupo o los permisos.
+		if (String(userId) !== String(req.user)) {
+			return res.status(403).send({ message: 'Access denied.' })
+		}
+		const allowed = ['userName', 'lastName', 'lang', 'massunit', 'lengthunit', 'iscaregiver']
+		const update = {}
+		for (const field of allowed) {
+			if (req.body && req.body[field] !== undefined) update[field] = req.body[field]
+		}
 
 		const userUpdated = await User.findByIdAndUpdate(userId, update, { select: '-_id userName lastName lang email signupDate massunit lengthunit iscaregiver', new: true });
 		res.status(200).send({ user: userUpdated })
