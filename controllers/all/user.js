@@ -35,7 +35,7 @@ function signWith(req, res) {
 					trySavePatient(user, req, res)
 				}
 			} catch (err) {
-				insights.error(err)
+				console.error('[user]', err && err.message)
 				return res.status(500).send({
 					message: 'Fail login 2'
 				})
@@ -78,7 +78,7 @@ function signWith(req, res) {
 					return res.status(401).send({ message: 'Login failed' })
 				}
 			} catch (err) {
-				insights.error(err);
+				console.error('[user]', err && err.message);
 				return res.status(500).send({ message: `Error creating the user: ${err}` })
 			}
 		}
