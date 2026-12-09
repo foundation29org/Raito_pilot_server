@@ -71,8 +71,19 @@ async function deleteDocument (req, res){
 }
 
 
+async function ownContainer (req, res){
+	try {
+		if(await f29azureService.userOwnsContainer(req.user, req.body.containerName)) return true;
+	} catch (err) {
+		console.log(err);
+	}
+	res.status(403).send({message: 'Forbidden'})
+	return false;
+}
+
 async function uploadFile (req, res){
-	if(req.files!=null){
+	if(!(await ownContainer(req, res))) return;
+	if(req.files!=null && req.files.thumbnail){
 		var data2 = await saveBlob(req.body.containerName, req.body.url, req.files.thumbnail);
 		if(data2){
 			res.status(200).send({message: "Done"})
@@ -97,6 +108,7 @@ async function saveBlob (containerName, url, thumbnail){
 }
 
 async function deleteBlob (req, res){
+	if(!(await ownContainer(req, res))) return;
 	var data = req.body;
 	var result = await f29azureService.deleteBlob(data.containerName, data.fileName);
 	if(result){
