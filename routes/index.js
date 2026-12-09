@@ -87,6 +87,8 @@ api.post('/sendEmail', limitPublic, userCtrl.sendEmail)
 
 api.get('/users/:userId', auth(roles.All), userCtrl.getUser)
 api.get('/users/settings/:userId', auth(roles.All), userCtrl.getSettings)
+api.get('/terms', auth(roles.All), userCtrl.getTerms)
+api.put('/terms', auth(roles.All), userCtrl.acceptTerms)
 api.put('/users/:userId', auth(roles.AllLessResearcher), userCtrl.updateUser)
 api.delete('/users/:userId', auth(roles.AllLessResearcher), userCtrl.deleteUser)//de momento no se usa
 api.get('/users/name/:userId', auth(roles.All), userCtrl.getUserName)
