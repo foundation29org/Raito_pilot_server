@@ -168,7 +168,7 @@ api.post('/homesupport/', limitPublic, supportCtrl.sendMsgLogoutSupport)
 api.get('/support/:userId', auth(roles.UserClinicalSuperAdmin), supportCtrl.getUserMsgs)
 
 //services f29azure
-api.get('/getAzureBlobSasTokenWithContainer/:containerName', auth(roles.UserClinicalSuperAdmin), f29azureserviceCtrl.getAzureBlobSasTokenWithContainer)
+api.get('/getAzureBlobSasTokenWithContainer/:containerName', auth(roles.OnlyUser), f29azureserviceCtrl.getAzureBlobSasTokenWithContainer)
 
 //gateway
 api.post('/gateway/search/disease/', f29gatewayCtrl.searchDiseases)
