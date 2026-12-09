@@ -70,7 +70,11 @@ const UserSchema = Schema({
 	},
 	backupF29: { type: Date, default: null },
 	provider: { type: String, default: '' },
-	emailVerified: { type: Boolean, default: false }
+	emailVerified: { type: Boolean, default: false },
+	termsAccepted: {
+		date: { type: Date, default: null },
+		version: { type: String, default: '' }
+	}
 })
 
 
