@@ -2,6 +2,8 @@
 
 const config = require('../config')
 const storage = require("@azure/storage-blob")
+const Patient = require('../models/patient')
+const crypt = require('./crypt')
 const accountnameGenomics = config.nameBlob;
 const keyGenomics = config.keyGenomics;
 const sharedKeyCredentialGenomics = new storage.StorageSharedKeyCredential(accountnameGenomics, keyGenomics);
@@ -10,8 +12,22 @@ const blobServiceClientGenomics = new storage.BlobServiceClient(
   sharedKeyCredentialGenomics
 );
 
-function getAzureBlobSasTokenWithContainer(req, res) {
+// The container of a patient is named after the encrypted patient id without its first character.
+// A user may only reach the containers of the patients they created.
+async function userOwnsContainer(userId, containerName) {
+  if (!userId || typeof containerName !== 'string' || !/^[a-z0-9]{3,63}$/.test(containerName)) return false;
+  const patients = await Patient.find({ createdBy: userId }).select('_id');
+  return patients.some(patient => crypt.encrypt(patient._id.toString()).substr(1) === containerName);
+}
+
+async function getAzureBlobSasTokenWithContainer(req, res) {
   var containerName = req.params.containerName;
+  try {
+    const allowed = await userOwnsContainer(req.user, containerName);
+    if (!allowed) return res.status(403).send({ message: 'Forbidden' });
+  } catch (err) {
+    return res.status(403).send({ message: 'Forbidden' });
+  }
 
   var startDate = new Date();
   var expiryDate = new Date();
@@ -92,6 +108,7 @@ async function streamToBuffer(readableStream) {
 }
 
 module.exports = {
+  userOwnsContainer,
   getAzureBlobSasTokenWithContainer,
   deleteContainers,
   createContainers,
