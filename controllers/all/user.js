@@ -237,7 +237,7 @@ async function updateUser(req, res) {
 			if (req.body && req.body[field] !== undefined) update[field] = req.body[field]
 		}
 
-		const userUpdated = await User.findByIdAndUpdate(userId, update, { select: '-_id userName lastName lang email signupDate massunit lengthunit iscaregiver', new: true });
+		const userUpdated = await User.findByIdAndUpdate(userId, update, { select: '-_id userName lastName lang email signupDate massunit lengthunit iscaregiver', returnDocument: 'after' });
 		res.status(200).send({ user: userUpdated })
 	} catch (err) {
 		return res.status(500).send({ message: `Error making the request: ${err}` })
@@ -293,7 +293,7 @@ async function changeiscaregiver (req, res){
 	try {
 		let userId= crypt.decrypt(req.params.userId);
 
-		await User.findByIdAndUpdate(userId, { iscaregiver: req.body.iscaregiver }, {select: '-createdBy', new: true});
+		await User.findByIdAndUpdate(userId, { iscaregiver: req.body.iscaregiver }, {select: '-createdBy', returnDocument: 'after'});
 		res.status(200).send({message: 'iscaregiver changed'})
 	} catch (err) {
 		return res.status(500).send({message: `Error making the request: ${err}`})
@@ -319,7 +319,7 @@ async function changeRangeDate (req, res){
 	try {
 		let userId= crypt.decrypt(req.params.userId);
 
-		await User.findByIdAndUpdate(userId, { rangeDate: req.body.rangeDate }, {select: '-createdBy', new: true});
+		await User.findByIdAndUpdate(userId, { rangeDate: req.body.rangeDate }, {select: '-createdBy', returnDocument: 'after'});
 		res.status(200).send({message: 'rangeDate changed'})
 	} catch (err) {
 		return res.status(500).send({message: `Error making the request: ${err}`})

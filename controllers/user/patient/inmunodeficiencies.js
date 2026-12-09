@@ -103,7 +103,7 @@ async function updateInmunodeficiencies (req, res){
 
 	let update = req.body
 
-		const eventdbUpdated = await Inmunodeficiencies.findByIdAndUpdate(inmunoId, update, {select: '-createdBy', new: true});
+		const eventdbUpdated = await Inmunodeficiencies.findByIdAndUpdate(inmunoId, update, {select: '-createdBy', returnDocument: 'after'});
 		res.status(200).send({message: 'Eventdb updated', eventdb: eventdbUpdated})
 	} catch (err) {
 		return res.status(500).send({message: `Error making the request: ${err}`})

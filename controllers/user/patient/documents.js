@@ -48,7 +48,7 @@ async function updateDocument(req, res){
 		let documentId= req.params.documentId;
 		let update = req.body
 
-		await Document.findByIdAndUpdate(documentId, update, {select: '-createdBy', new: true});
+		await Document.findByIdAndUpdate(documentId, update, {select: '-createdBy', returnDocument: 'after'});
 		res.status(200).send({message: 'Document updated'})
 	} catch (err) {
 		return res.status(500).send({message: `Error making the request: ${err}`})
