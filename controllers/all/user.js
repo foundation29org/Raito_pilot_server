@@ -12,13 +12,30 @@ const crypt = require('../../services/crypt')
 const consent = require('../../services/consent')
 const f29azureService = require("../../services/f29azure")
 const jose = require('jose')
+const crypto = require('crypto')
+const firebaseToken = require('../../services/firebaseToken')
 
-function signWith(req, res) {
-	// attempt to authenticate user
-	if (typeof req.body.email !== 'string' || typeof req.body.password !== 'string' || !req.body.email.trim() || !req.body.password) {
+async function signWith(req, res) {
+	// La identidad sale del ID token de Firebase, verificado aqui; el correo, la clave y el
+	// proveedor que mande el cliente no se usan. Sin token valido no se entra ni se crea cuenta.
+	if (typeof req.body.idToken !== 'string' || !req.body.idToken) {
 		return res.status(400).send({ message: 'Login failed' })
 	}
-	req.body.email = req.body.email.trim().toLowerCase();
+	let identity
+	try {
+		identity = await firebaseToken.verifyIdToken(req.body.idToken)
+	} catch (err) {
+		console.error('[user] signWith token rejected:', err && (err.code || err.message))
+		return res.status(401).send({ message: 'Login failed' })
+	}
+	// El cliente solo llama con el correo verificado; se exige tambien aqui.
+	if (!identity.emailVerified) {
+		return res.status(401).send({ message: 'Login failed' })
+	}
+	req.body.email = identity.email
+	req.body.password = crypto.createHash('sha512').update(identity.uid).digest('hex')
+	req.body.provider = identity.provider
+	req.body.emailVerified = true
 	User.getAuthenticated(req.body.email, req.body.password, async function (err, user, reason) {
 		if (err) return res.status(500).send({ message: err })
 
