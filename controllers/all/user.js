@@ -232,7 +232,7 @@ async function acceptTerms(req, res) {
 			return res.status(400).send({ message: 'Invalid request', version: consent.TERMS_VERSION })
 		}
 		const date = new Date();
-		const user = await User.findByIdAndUpdate(req.user, { termsAccepted: { date: date, version: consent.TERMS_VERSION } }, { new: true }).select('termsAccepted');
+		const user = await User.findByIdAndUpdate(req.user, { termsAccepted: { date: date, version: consent.TERMS_VERSION } }, { returnDocument: 'after' }).select('termsAccepted');
 		if (!user) return res.status(404).send({ code: 208, message: `The user does not exist` })
 		res.status(200).send({ accepted: true, version: consent.TERMS_VERSION, date: date })
 	} catch (err) {
@@ -267,7 +267,7 @@ async function updateUser(req, res) {
 			if (req.body && req.body[field] !== undefined) update[field] = req.body[field]
 		}
 
-		const userUpdated = await User.findByIdAndUpdate(userId, update, { select: '-_id userName lastName lang email signupDate massunit lengthunit iscaregiver', new: true });
+		const userUpdated = await User.findByIdAndUpdate(userId, update, { select: '-_id userName lastName lang email signupDate massunit lengthunit iscaregiver', returnDocument: 'after' });
 		res.status(200).send({ user: userUpdated })
 	} catch (err) {
 		return res.status(500).send({ message: `Error making the request: ${err}` })
@@ -323,7 +323,7 @@ async function changeiscaregiver (req, res){
 	try {
 		let userId= crypt.decrypt(req.params.userId);
 
-		await User.findByIdAndUpdate(userId, { iscaregiver: req.body.iscaregiver }, {select: '-createdBy', new: true});
+		await User.findByIdAndUpdate(userId, { iscaregiver: req.body.iscaregiver }, {select: '-createdBy', returnDocument: 'after'});
 		res.status(200).send({message: 'iscaregiver changed'})
 	} catch (err) {
 		return res.status(500).send({message: `Error making the request: ${err}`})
@@ -349,7 +349,7 @@ async function changeRangeDate (req, res){
 	try {
 		let userId= crypt.decrypt(req.params.userId);
 
-		await User.findByIdAndUpdate(userId, { rangeDate: req.body.rangeDate }, {select: '-createdBy', new: true});
+		await User.findByIdAndUpdate(userId, { rangeDate: req.body.rangeDate }, {select: '-createdBy', returnDocument: 'after'});
 		res.status(200).send({message: 'rangeDate changed'})
 	} catch (err) {
 		return res.status(500).send({message: `Error making the request: ${err}`})

@@ -162,7 +162,7 @@ async function deleteBackups (userId){
 
 	let userIdDecrypt = crypt.decrypt(userId);
 	try {
-		await User.findByIdAndUpdate(userIdDecrypt, { backupF29: null}, {new: true});
+		await User.findByIdAndUpdate(userIdDecrypt, { backupF29: null}, {returnDocument: 'after'});
 	} catch (err) {
 		// ignore
 	}

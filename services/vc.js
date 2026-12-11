@@ -117,7 +117,7 @@ function createIssuer(info) {
         var respJson = response.data;
         respJson.pin = pin;
 
-        const sessionUpdated = await Session.findByIdAndUpdate(sessionStored._id, { data: respJson }, { select: '-createdBy', new: true });
+        const sessionUpdated = await Session.findByIdAndUpdate(sessionStored._id, { data: respJson }, { select: '-createdBy', returnDocument: 'after' });
         resolve(sessionUpdated);
       } catch (error) {
         reject({ message: `Error making the request: ${error}` })
@@ -165,7 +165,7 @@ function createIssuerOrganization(info) {
         var respJson = response.data;
         respJson.pin = pin;
 
-        const sessionUpdated = await Session.findByIdAndUpdate(sessionStored._id, { data: respJson }, { select: '-createdBy', new: true });
+        const sessionUpdated = await Session.findByIdAndUpdate(sessionStored._id, { data: respJson }, { select: '-createdBy', returnDocument: 'after' });
         resolve(sessionUpdated);
       } catch (error) {
         reject({ message: `Error making the request: ${error}` })
@@ -234,7 +234,7 @@ async function requestVC (req, res){
       var respJson = response.data;
       respJson.pin = pin;
 
-      const sessionUpdated = await Session.findByIdAndUpdate(sessionStored._id, { data: respJson }, { select: '-createdBy', new: true });
+      const sessionUpdated = await Session.findByIdAndUpdate(sessionStored._id, { data: respJson }, { select: '-createdBy', returnDocument: 'after' });
       res.status(200).send(sessionUpdated)
     } catch (error) {
       console.log(error);
@@ -271,7 +271,7 @@ async function issuanceCallback (req, res){
         "message": message
       };
       try {
-        await Session.findByIdAndUpdate(issuanceResponse.state, { sessionData: sessionData }, {select: '-createdBy', new: true});
+        await Session.findByIdAndUpdate(issuanceResponse.state, { sessionData: sessionData }, {select: '-createdBy', returnDocument: 'after'});
         res.status(202).send({ message: 'request_retrieved' })
       } catch (err) {
         console.log(err);
@@ -288,7 +288,7 @@ async function issuanceCallback (req, res){
         "message": message
       };
       try {
-        await Session.findByIdAndUpdate(issuanceResponse.state, { sessionData: sessionData }, {select: '-createdBy', new: true});
+        await Session.findByIdAndUpdate(issuanceResponse.state, { sessionData: sessionData }, {select: '-createdBy', returnDocument: 'after'});
         res.status(202).send({ message: 'issuance_successful' })
       } catch (err) {
         console.log(err);
@@ -304,7 +304,7 @@ async function issuanceCallback (req, res){
         "payload" :issuanceResponse.error.code
       };
       try {
-        await Session.findByIdAndUpdate(issuanceResponse.state, { sessionData: sessionData }, {select: '-createdBy', new: true});
+        await Session.findByIdAndUpdate(issuanceResponse.state, { sessionData: sessionData }, {select: '-createdBy', returnDocument: 'after'});
         res.status(202).send({ message: 'issuance_error' })
       } catch (err) {
         console.log(err);

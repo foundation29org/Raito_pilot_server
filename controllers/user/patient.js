@@ -247,7 +247,7 @@ async function updatePatient (req, res){
 		}
 	  }
 
-	  const patientUpdated = await Patient.findByIdAndUpdate(patientId, { gender: req.body.gender, birthDate: req.body.birthDate, patientName: req.body.patientName, surname: req.body.surname, relationship: req.body.relationship, country: req.body.country, previousDiagnosis: req.body.previousDiagnosis, avatar: avatar, group: req.body.group, ...consentUpdate, modules: req.body.modules, tobaccoUse: req.body.tobaccoUse, avgCigarettesPerDay: req.body.avgCigarettesPerDay, numberSmokingYears: req.body.numberSmokingYears, specificDiet: req.body.specificDiet, specificDietDescription: req.body.specificDietDescription, physicalExercise: req.body.physicalExercise, physicalExerciseDescription: req.body.physicalExerciseDescription}, {new: true});
+	  const patientUpdated = await Patient.findByIdAndUpdate(patientId, { gender: req.body.gender, birthDate: req.body.birthDate, patientName: req.body.patientName, surname: req.body.surname, relationship: req.body.relationship, country: req.body.country, previousDiagnosis: req.body.previousDiagnosis, avatar: avatar, group: req.body.group, ...consentUpdate, modules: req.body.modules, tobaccoUse: req.body.tobaccoUse, avgCigarettesPerDay: req.body.avgCigarettesPerDay, numberSmokingYears: req.body.numberSmokingYears, specificDiet: req.body.specificDiet, specificDietDescription: req.body.specificDietDescription, physicalExercise: req.body.physicalExercise, physicalExerciseDescription: req.body.physicalExerciseDescription}, {returnDocument: 'after'});
 		var id = patientUpdated._id.toString();
 		var idencrypt= crypt.encrypt(id);
 		var patientInfo = {sub:idencrypt, patientName: patientUpdated.patientName, surname: patientUpdated.surname, birthDate: patientUpdated.birthDate, gender: patientUpdated.gender, country: patientUpdated.country, previousDiagnosis: patientUpdated.previousDiagnosis, avatar: patientUpdated.avatar, group: patientUpdated.group, consentgroup: patientUpdated.consentgroup, modules: patientUpdated.modules, tobaccoUse: patientUpdated.tobaccoUse, avgCigarettesPerDay:patientUpdated.avgCigarettesPerDay, numberSmokingYears:patientUpdated.numberSmokingYears, specificDiet: patientUpdated.specificDiet, specificDietDescription: patientUpdated.specificDietDescription, physicalExercise: patientUpdated.physicalExercise, physicalExerciseDescription: patientUpdated.physicalExerciseDescription};
@@ -264,7 +264,7 @@ async function consentgroup (req, res){
 		let patientId= crypt.decrypt(req.params.patientId);
 		var newConsent = (req.body.consentgroup === true || req.body.consentgroup === 'true') ? 'true' : 'false';
 		// Only the user who created the patient can give or withdraw the consent. The date and the version of the text are kept.
-		const patient = await Patient.findOneAndUpdate({ _id: patientId, createdBy: req.user }, { consentgroup: newConsent, consentgroupDate: new Date(), consentgroupVersion: newConsent == 'true' ? consent.GROUP_CONSENT_VERSION : '' }, {select: '-createdBy', new: true});
+		const patient = await Patient.findOneAndUpdate({ _id: patientId, createdBy: req.user }, { consentgroup: newConsent, consentgroupDate: new Date(), consentgroupVersion: newConsent == 'true' ? consent.GROUP_CONSENT_VERSION : '' }, {select: '-createdBy', returnDocument: 'after'});
 		if(!patient) return res.status(403).send({message: 'Forbidden'})
 		res.status(200).send({message: 'consent changed', consent: newConsent})
 	} catch (err) {
@@ -287,7 +287,7 @@ async function setChecks (req, res){
 	try {
 		let patientId= crypt.decrypt(req.params.patientId);
 
-		await Patient.findByIdAndUpdate(patientId, { checks: req.body.checks }, {select: '-createdBy', new: true});
+		await Patient.findByIdAndUpdate(patientId, { checks: req.body.checks }, {select: '-createdBy', returnDocument: 'after'});
 		res.status(200).send({message: 'checks changed'})
 	} catch (err) {
 		return res.status(500).send({message: `Error making the request: ${err}`})
@@ -309,7 +309,7 @@ async function setBirthDate (req, res){
 	try {
 		let patientId= crypt.decrypt(req.params.patientId);
 
-		await Patient.findByIdAndUpdate(patientId, { birthDate: req.body.birthDate }, {select: '-createdBy', new: true});
+		await Patient.findByIdAndUpdate(patientId, { birthDate: req.body.birthDate }, {select: '-createdBy', returnDocument: 'after'});
 		res.status(200).send({message: 'birthDate changed'})
 	} catch (err) {
 		return res.status(500).send({message: `Error making the request: ${err}`})

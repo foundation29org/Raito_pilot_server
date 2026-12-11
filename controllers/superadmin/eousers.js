@@ -2071,7 +2071,7 @@ async function saveFileId (req, res){
 		let userId = crypt.decrypt(req.params.userId);
 		let fileId = req.body.fileId;
 		var dataToSave = {id:fileId, date: Date.now()} ;
-		const userUpdated = await User.findByIdAndUpdate(userId, { backupGoogleDrive: dataToSave}, {new: true});
+		const userUpdated = await User.findByIdAndUpdate(userId, { backupGoogleDrive: dataToSave}, {returnDocument: 'after'});
 		if(userUpdated){
 			res.status(200).send({message: 'Available', date: userUpdated.backupGoogleDrive.date, id:userUpdated.backupGoogleDrive.id})
 		}else{
@@ -2121,7 +2121,7 @@ async function checkGoogleDrive (req, res){
 	var result = await f29azureService.createBlobSimple('backups', data, fileName);
 	if (result) {
 		let userIdDecrypt = crypt.decrypt(userId);
-		await User.findByIdAndUpdate(userIdDecrypt, { backupF29: Date.now()}, {new: true});
+		await User.findByIdAndUpdate(userIdDecrypt, { backupF29: Date.now()}, {returnDocument: 'after'});
 		return true;
 	}
 	return false;
