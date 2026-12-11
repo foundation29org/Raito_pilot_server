@@ -329,7 +329,7 @@ async function updateMedication (req, res){
 		let medicationId= req.params.medicationId;
 		let update = req.body
 
-		const medicationUpdated = await Medication.findByIdAndUpdate(medicationId, update, {select: '-createdBy', new: true});
+		const medicationUpdated = await Medication.findByIdAndUpdate(medicationId, update, {select: '-createdBy', returnDocument: 'after'});
     var copymedication = {};
     if(medicationUpdated){
       copymedication = JSON.parse(JSON.stringify(medicationUpdated));
@@ -552,7 +552,7 @@ async function deleteMedicationByIDAndUpdateStateForThePrevious(req,res){
 
 					await medicationfound.deleteOne();
 					medicationToUpdate.endDate=null;
-					const medicationUpdated = await Medication.findByIdAndUpdate(medicationToUpdate._id, medicationToUpdate, {new: true});
+					const medicationUpdated = await Medication.findByIdAndUpdate(medicationToUpdate._id, medicationToUpdate, {returnDocument: 'after'});
 
 					var copymedication = JSON.parse(JSON.stringify(medicationUpdated));
 					delete copymedication.createdBy;
@@ -630,7 +630,7 @@ async function newDose (req, res){
 		var result = new Date(req.body.startDate);
 	  result.setDate(result.getDate() -1);
 
-		await Medication.findByIdAndUpdate(medicationId, { endDate: result }, {select: '-createdBy', new: true});
+		await Medication.findByIdAndUpdate(medicationId, { endDate: result }, {select: '-createdBy', returnDocument: 'after'});
 
 		let patientId= crypt.decrypt(params[1]);
 		let medication = new Medication()
@@ -707,7 +707,7 @@ async function stoptaking (req, res){
 	try {
 		let medicationId= req.params.medicationId;
 
-		const medicationUpdated = await Medication.findByIdAndUpdate(medicationId, { endDate: req.body.startDate }, {select: '-createdBy', new: true});
+		const medicationUpdated = await Medication.findByIdAndUpdate(medicationId, { endDate: req.body.startDate }, {select: '-createdBy', returnDocument: 'after'});
 		res.status(200).send({message: 'stop takin the drug', medication: medicationUpdated})
 	} catch (err) {
 		return res.status(500).send({message: `Error making the request: ${err}`})
@@ -761,7 +761,7 @@ async function changenotes (req, res){
 	try {
 		let medicationId= req.params.medicationId;
 
-		const medicationUpdated = await Medication.findByIdAndUpdate(medicationId, { notes: req.body.notes }, {select: '-createdBy', new: true});
+		const medicationUpdated = await Medication.findByIdAndUpdate(medicationId, { notes: req.body.notes }, {select: '-createdBy', returnDocument: 'after'});
 		res.status(200).send({message: 'notes changed', medication: medicationUpdated})
 	} catch (err) {
 		return res.status(500).send({message: `Error making the request: ${err}`})
@@ -815,10 +815,10 @@ async function sideeffect (req, res){
 	try {
 		let medicationId= req.params.medicationId;
 		if(req.body.sideEffects!=null){
-			const medicationUpdated = await Medication.findByIdAndUpdate(medicationId, { sideEffects: req.body.sideEffects }, {select: '-createdBy', new: true});
+			const medicationUpdated = await Medication.findByIdAndUpdate(medicationId, { sideEffects: req.body.sideEffects }, {select: '-createdBy', returnDocument: 'after'});
 			res.status(200).send({message: 'sideEffects changed', medication: medicationUpdated})
 		}else{
-			const medicationUpdated = await Medication.findByIdAndUpdate(medicationId, { freesideEffects: req.body.freesideEffects }, {select: '-createdBy', new: true});
+			const medicationUpdated = await Medication.findByIdAndUpdate(medicationId, { freesideEffects: req.body.freesideEffects }, {select: '-createdBy', returnDocument: 'after'});
 			res.status(200).send({message: 'sideEffects changed', medication: medicationUpdated})
 		}
 	} catch (err) {

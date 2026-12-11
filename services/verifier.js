@@ -97,7 +97,7 @@ async function presentationRequest (req, res){
       );
       var respJson = response.data;
 
-      const sessionUpdated = await Session.findByIdAndUpdate(sessionStored._id, { data: respJson }, { select: '-createdBy', new: true });
+      const sessionUpdated = await Session.findByIdAndUpdate(sessionStored._id, { data: respJson }, { select: '-createdBy', returnDocument: 'after' });
       res.status(200).send(sessionUpdated)
     } catch (error) {
       console.log(error);
@@ -128,7 +128,7 @@ async function presentationRequestCallback (req, res){
         "message": message
       };
       try {
-        await Session.findByIdAndUpdate(presentationResponse.state, { sessionData: sessionData }, {select: '-createdBy', new: true});
+        await Session.findByIdAndUpdate(presentationResponse.state, { sessionData: sessionData }, {select: '-createdBy', returnDocument: 'after'});
         res.status(202).send({ message: 'QR Code is scanned. Waiting for validation...' })
       } catch (err) {
         console.log(err);
@@ -148,7 +148,7 @@ async function presentationRequestCallback (req, res){
         "presentationResponse": presentationResponse
     };
       try {
-        await Session.findByIdAndUpdate(presentationResponse.state, { sessionData: sessionData }, {select: '-createdBy', new: true});
+        await Session.findByIdAndUpdate(presentationResponse.state, { sessionData: sessionData }, {select: '-createdBy', returnDocument: 'after'});
         res.status(202).send({ message: 'Credential successfully issued' })
       } catch (err) {
         console.log(err);
@@ -193,7 +193,7 @@ async function presentationResponseb2c (req, res){
         'vcKey': session.sessionData.presentationResponse.subject.replace("did:ion:", "did.ion.").split(":")[0]
         };        
         var responseBody = { ...claimsExtra, ...claims };
-        await Session.findByIdAndUpdate(id, { sessionData: null }, {select: '-createdBy', new: true});
+        await Session.findByIdAndUpdate(id, { sessionData: null }, {select: '-createdBy', returnDocument: 'after'});
         res.status(200).json( responseBody );
     }
   } catch (err) {

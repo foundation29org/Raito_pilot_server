@@ -135,7 +135,7 @@ async function addPhenotype (actualResource, patientId){
 			let phenotypeId= phenotype._id;
 			let update = phenotype.data
 			update.push({id:actualResource.resource.valueString, onset:actualResource.resource.effectiveDateTime})
-			const phenotypeUpdated = await Phenotype.findByIdAndUpdate(phenotypeId, update, { new: true, select: '-createdBy'});
+			const phenotypeUpdated = await Phenotype.findByIdAndUpdate(phenotypeId, update, { returnDocument: 'after', select: '-createdBy'});
 			return {added:true,phenotypeUpdated:phenotypeUpdated};
 		}else{
 			let newPhenotype = new Phenotype()

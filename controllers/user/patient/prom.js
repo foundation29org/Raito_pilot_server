@@ -102,7 +102,7 @@ async function updateOneProm(prom, patientId) {
 	try {
 		let promId = prom._id
 		let update = prom
-		await Prom.findByIdAndUpdate(promId, update, { select: '-createdBy', new: true });
+		await Prom.findByIdAndUpdate(promId, update, { select: '-createdBy', returnDocument: 'after' });
 		return 'done'
 	} catch (err) {
 		return 'fail'
@@ -131,7 +131,7 @@ async function updateProm(req, res) {
 		let promId = req.params.promId;
 		let update = req.body
 
-		const promUpdated = await Prom.findByIdAndUpdate(promId, update, { select: '-createdBy', new: true });
+		const promUpdated = await Prom.findByIdAndUpdate(promId, update, { select: '-createdBy', returnDocument: 'after' });
 		var copyprom = {};
 		if (promUpdated) {
 			copyprom = JSON.parse(JSON.stringify(promUpdated));

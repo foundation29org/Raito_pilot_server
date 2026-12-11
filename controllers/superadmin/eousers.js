@@ -76,6 +76,22 @@ var https = require('follow-redirects').https;
  *
  */
 
+// What goes to the patient organisation carries no name or contact details, and only the year of birth.
+// The patient's own export and backup keep the full record.
+function forGroup(patient) {
+	var p = (patient && typeof patient.toObject === 'function') ? patient.toObject() : Object.assign({}, patient);
+	p.id = String(p._id);
+	p.patientName = '';
+	p.surname = '';
+	p.phone = ''; p.phone1 = ''; p.phone2 = '';
+	p.street = ''; p.city = ''; p.province = ''; p.postalCode = '';
+	if (p.birthDate) {
+		var d = new Date(p.birthDate);
+		p.birthDate = isNaN(d.getTime()) ? null : String(d.getUTCFullYear());
+	}
+	return p;
+}
+
 async function getOnlyPatients (req, res){
 	try {
 		let meta = req.body.meta;
@@ -97,7 +113,7 @@ async function getBasicInfoPatients(patients, meta) {
 		if (patients.length > 0) {
 			for (var index in patients) {
 				if(patients[index].consentgroup=='true'){
-					promises.push(getAllBacicPatientInfo(patients[index], meta));
+					promises.push(getAllBacicPatientInfo(forGroup(patients[index]), meta));
 				}
 			}
 		} else {
@@ -378,7 +394,7 @@ async function getInfoPatients(patients, infoGroup, questionnaires) {
 		if (patients.length > 0) {
 			for (var index in patients) {
 				if(patients[index].consentgroup=='true'){
-					promises.push(getAllPatientInfo(patients[index], infoGroup, questionnaires));
+					promises.push(getAllPatientInfo(forGroup(patients[index]), infoGroup, questionnaires));
 				}
 			}
 		} else {
@@ -1242,7 +1258,7 @@ async function getDrugsPatients(patients, infoGroup) {
 		if (patients.length > 0) {
 			for (var index in patients) {
 				if(patients[index].consentgroup=='true'){
-					promises.push(getMedications(patients[index]._id, infoGroup, patients[index]));
+					promises.push(getMedications(patients[index]._id, infoGroup, forGroup(patients[index])));
 				}
 			}
 		} else {
@@ -1560,7 +1576,7 @@ async function getPromsPatients(patients, questionnaires) {
 		if (patients.length > 0) {
 			for (var index in patients) {
 				if(patients[index].consentgroup=='true'){
-					promises.push(getQuestionnaireData(patients[index], questionnaires));
+					promises.push(getQuestionnaireData(forGroup(patients[index]), questionnaires));
 				}
 			}
 		} else {
@@ -2055,7 +2071,7 @@ async function saveFileId (req, res){
 		let userId = crypt.decrypt(req.params.userId);
 		let fileId = req.body.fileId;
 		var dataToSave = {id:fileId, date: Date.now()} ;
-		const userUpdated = await User.findByIdAndUpdate(userId, { backupGoogleDrive: dataToSave}, {new: true});
+		const userUpdated = await User.findByIdAndUpdate(userId, { backupGoogleDrive: dataToSave}, {returnDocument: 'after'});
 		if(userUpdated){
 			res.status(200).send({message: 'Available', date: userUpdated.backupGoogleDrive.date, id:userUpdated.backupGoogleDrive.id})
 		}else{
@@ -2105,7 +2121,7 @@ async function checkGoogleDrive (req, res){
 	var result = await f29azureService.createBlobSimple('backups', data, fileName);
 	if (result) {
 		let userIdDecrypt = crypt.decrypt(userId);
-		await User.findByIdAndUpdate(userIdDecrypt, { backupF29: Date.now()}, {new: true});
+		await User.findByIdAndUpdate(userIdDecrypt, { backupF29: Date.now()}, {returnDocument: 'after'});
 		return true;
 	}
 	return false;

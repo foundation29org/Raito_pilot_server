@@ -71,7 +71,7 @@ async function updateAppointment (req, res){
 		let appointmentId= req.params.appointmentId;
 		let update = req.body
 		update.date = Date.now();
-		const eventdbUpdated = await Appointments.findByIdAndUpdate(appointmentId, update, {select: '-createdBy', new: true});
+		const eventdbUpdated = await Appointments.findByIdAndUpdate(appointmentId, update, {select: '-createdBy', returnDocument: 'after'});
 		res.status(200).send({message: 'Eventdb updated', eventdb: eventdbUpdated})
 	} catch (err) {
 		return res.status(500).send({message: `Error making the request: ${err}`})

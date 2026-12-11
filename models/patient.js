@@ -78,6 +78,8 @@ const PatientSchema = Schema({
 	avatar: String,
 	group: { type: String, default: null},
 	consentgroup: {type: String, default: 'false'},
+	consentgroupDate: {type: Date, default: null},
+	consentgroupVersion: {type: String, default: ''},
 	checks: {type: checksSchema, default: {
 		check1: false,
 		check2: false,

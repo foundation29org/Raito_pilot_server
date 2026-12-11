@@ -29,7 +29,7 @@ async function saveQuestionnaire(req, res) {
 		let patientId = crypt.decrypt(req.params.patientId);
 		if(req.body.questionnaireId){
 			let update = req.body.values;
-			const questionnaireUpdated = await Questionnaire.findByIdAndUpdate(req.body.questionnaireId, {values: update, dateFinish: req.body.dateFinish}, { select: '-createdBy', new: true });
+			const questionnaireUpdated = await Questionnaire.findByIdAndUpdate(req.body.questionnaireId, {values: update, dateFinish: req.body.dateFinish}, { select: '-createdBy', returnDocument: 'after' });
 			if (questionnaireUpdated){
 				var copyprom = JSON.parse(JSON.stringify(questionnaireUpdated.values));
 				delete copyprom.createdBy;
