@@ -84,7 +84,6 @@ api.get('/health/db', function (req, res) {
 //routes for login-logout
 api.post('/signwith', limitLogin, userCtrl.signWith)
 // activarcuenta
-api.post('/sendEmail', limitPublic, userCtrl.sendEmail)
 
 api.get('/users/:userId', auth(roles.All), ownsUser, userCtrl.getUser)
 api.get('/users/settings/:userId', auth(roles.All), ownsUser, userCtrl.getSettings)
@@ -93,7 +92,6 @@ api.put('/terms', auth(roles.All), userCtrl.acceptTerms)
 api.put('/users/:userId', auth(roles.AllLessResearcher), ownsUser, userCtrl.updateUser)
 api.delete('/users/:userId', auth(roles.AllLessResearcher), ownsUser, userCtrl.deleteUser)//de momento no se usa
 api.get('/users/name/:userId', auth(roles.All), ownsUser, userCtrl.getUserName)
-api.get('/users/email/:userId', auth(roles.All), ownsUser, userCtrl.getUserEmail)
 api.put('/users/changeiscaregiver/:userId', auth(roles.AllLessResearcher), ownsUser, userCtrl.changeiscaregiver)
 api.get('/users/rangedate/:userId', auth(roles.All), ownsUser, userCtrl.getRangeDate)
 api.put('/users/changerangedate/:userId', auth(roles.AllLessResearcher), ownsUser, userCtrl.changeRangeDate)
@@ -116,15 +114,10 @@ api.put('/patient/birthdate/:patientId', auth(roles.All), ownsPatient, patientCt
 api.get('/patient/modules/:patientId', auth(roles.All), ownsPatient, patientCtrl.getModules)
 
 // phenotypeinfo routes, using the controller socialinfo, this controller has methods
-api.post('/openraito/phenotypes/:patientId', sharedCtrl.shared(), phenotypeCtrl.getPhenotype)
-api.post('/openraito/v2/phenotypes/:patientId', sharedCtrl.shared2(), phenotypeCtrl.getPhenotype)
-api.post('/openraito/invitation/phenotypes/:patientId', sharedCtrl.sharedInvitation(), phenotypeCtrl.getPhenotype)
 api.get('/phenotypes/:patientId',auth(roles.All), ownsPatient, phenotypeCtrl.getPhenotype)
 api.post('/phenotypes/:patientId', auth(roles.UserClinicalSuperAdmin), ownsPatient, phenotypeCtrl.savePhenotype)
 api.put('/phenotypes/:phenotypeId', auth(roles.UserClinicalSuperAdmin), ownsPhenotype, phenotypeCtrl.updatePhenotype)
 api.delete('/phenotypes/:phenotypeId', auth(roles.UserClinicalSuperAdmin), ownsPhenotype, phenotypeCtrl.deletePhenotype)//de momento no se usa
-api.get('/phenotypes/history/:patientId', auth(roles.All), ownsPatient, phenotypeCtrl.getPhenotypeHistory)//de momento no se usa
-api.delete('/phenotypes/history/:phenotypeId', auth(roles.UserClinicalSuperAdmin), ownsPhenotypeHistory, phenotypeCtrl.deletePhenotypeHistoryRecord)//de momento no se usa
 
 //superadmin routes, using the controllers of folder Admin, this controller has methods
 api.post('/superadmin/lang/:userId', auth(roles.SuperAdmin), superAdmninLangCtrl.updateLangFile)
@@ -140,17 +133,7 @@ api.delete('/superadmin/lang/:userIdAndLang', auth(roles.SuperAdmin), superAdmni
 api.post('/admin/lang/:userId', auth(roles.Admin), admninLangCtrl.requestLangFile)
 api.put('/admin/lang/:userId', auth(roles.Admin), admninLangCtrl.requestaddlang)
 
-api.post('/eo/onlypatients/:groupId', auth(roles.Admin), eoCtrl.getOnlyPatients)
-api.get('/eo/patients/:groupId', auth(roles.Admin), eoCtrl.getPatients)
 api.get('/eo/patient/:patientId', auth(roles.All), ownsPatient, eoCtrl.getInfoPatient)
-api.get('/eo/drugs/:groupId', auth(roles.Admin), eoCtrl.getDrugs)
-api.get('/eo/phenotypes/:groupId', auth(roles.Admin), eoCtrl.getPhenotypes)
-api.get('/eo/feels/:groupId', auth(roles.Admin), eoCtrl.getFeels)
-api.get('/eo/proms/:groupId', auth(roles.Admin), eoCtrl.getProms)
-api.get('/eo/seizures/:groupId', auth(roles.Admin), eoCtrl.getSeizures)
-api.get('/eo/weights/:groupId', auth(roles.Admin), eoCtrl.getWeights)
-api.get('/eo/heights/:groupId', auth(roles.Admin), eoCtrl.getHeights)
-api.get('/eo/consent/:patientId', auth(roles.Admin), ownsPatient, eoCtrl.haveConsent)
 
 //googledrive
 api.get('/eo/createbackup/:patientId', auth(roles.OnlyUser), ownsPatient, eoCtrl.createBackup)
@@ -179,9 +162,6 @@ api.post('/gateway/search/symptoms/', f29gatewayCtrl.searchSymptoms)
 api.put('/gateway/document/parse', auth(roles.OnlyUser), f29gatewayCtrl.parseDocument)
 
 // seizuresCtrl routes, using the controller seizures, this controller has methods
-api.post('/openraito/seizures/dates/:patientId', sharedCtrl.shared(), seizuresCtrl.getSeizuresDate)
-api.post('/openraito/v2/seizures/dates/:patientId', sharedCtrl.shared2(), seizuresCtrl.getSeizuresDate)
-api.post('/openraito/invitation/seizures/dates/:patientId', sharedCtrl.sharedInvitation(), seizuresCtrl.getSeizuresDate)
 api.post('/seizures/dates/:patientId', auth(roles.All), ownsPatient, seizuresCtrl.getSeizuresDate)
 api.get('/seizures/:patientId', auth(roles.UserResearcher), ownsPatient, seizuresCtrl.getSeizures)
 api.post('/seizures/:patientId', auth(roles.OnlyUser), ownsPatient, seizuresCtrl.saveSeizure)
@@ -192,8 +172,6 @@ api.post('/massiveseizures/:patientId', auth(roles.OnlyUser), ownsPatient, seizu
 api.get('/inmunodeficiencies/:patientId', auth(roles.UserResearcher), ownsPatient, inmunodeficienciesCtrl.getInmunodeficiencies)
 api.post('/inmunodeficiencies/:patientId', auth(roles.UserResearcher), ownsPatient, inmunodeficienciesCtrl.saveInmunodeficiencies)
 api.put('/inmunodeficiencies/:inmunoId', auth(roles.UserResearcher), ownsInmuno, inmunodeficienciesCtrl.updateInmunodeficiencies)
-api.get('/eo/inmunodeficienciesfhir/:groupId', auth(roles.Admin), inmunodeficienciesCtrl.getFhirInmunodeficiencies)
-api.get('/eo/inmunodeficiencies/:groupId', auth(roles.Admin), inmunodeficienciesCtrl.getAllInmunodeficiencies)
 
 //appointments
 api.get('/lastappointments/:patientId', auth(roles.UserResearcher), ownsPatient, appointmentsCtrl.getLastAppointments)
@@ -206,15 +184,11 @@ api.delete('/appointments/:appointmentId', auth(roles.OnlyUser), ownsAppointment
 api.get('/groupsnames', requireAccountsDb, groupCtrl.getGroupsNames)
 api.get('/groups', requireAccountsDb, groupCtrl.getGroups)
 api.get('/group/:groupId', auth(roles.All), groupCtrl.getGroup)
-api.get('/group/phenotype/:groupId', auth(roles.All), groupCtrl.getPhenotypeGroup)
 api.get('/group/medications/:groupId', auth(roles.All), groupCtrl.getMedicationsGroup)
 api.get('/group/questionnaires/:groupId', auth(roles.All), groupCtrl.getQuestionnairesGroup)
 api.put('/group/medications/:userId', auth(roles.SuperAdmin), ownsUser, groupCtrl.updateMedicationsGroup)
 
 //medications
-api.post('/openraito/medications/dates/:patientId', sharedCtrl.shared(), medicationCtrl.getMedicationsDate)
-api.post('/openraito/v2/medications/dates/:patientId', sharedCtrl.shared2(), medicationCtrl.getMedicationsDate)
-api.post('/openraito/invitation/medications/dates/:patientId', sharedCtrl.sharedInvitation(), medicationCtrl.getMedicationsDate)
 api.post('/medications/dates/:patientId',auth(roles.All), ownsPatient, medicationCtrl.getMedicationsDate)
 api.get('/medications/:patientId', auth(roles.UserResearcher), ownsPatient, medicationCtrl.getMedications)
 api.get('/medication/:medicationId', auth(roles.UserResearcher), ownsMedication, medicationCtrl.getMedication)
@@ -222,9 +196,7 @@ api.post('/medication/:patientId', auth(roles.OnlyUser), ownsPatient, medication
 api.put('/medication/:medicationId', auth(roles.OnlyUser), ownsMedication, medicationCtrl.updateMedication)
 api.delete('/medication/:medicationId', auth(roles.OnlyUser), ownsMedication, medicationCtrl.deleteDose)
 api.delete('/medications/:drugNameAndPatient', auth(roles.OnlyUser), ownsDrugAndPatient, medicationCtrl.deleteMedication)
-api.get('/medications/all/:drugNameAndPatient', auth(roles.UserResearcher), ownsDrugAndPatient, medicationCtrl.getAllMedicationByNameForPatient)
 
-api.delete('/medications/update/:PatientIdAndMedicationId', auth(roles.OnlyUser), ownsPatientAndMedication, medicationCtrl.deleteMedicationByIDAndUpdateStateForThePrevious)
 api.put('/medication/newdose/:medicationIdAndPatient', auth(roles.OnlyUser), ownsMedicationAndPatient, medicationCtrl.newDose)
 api.put('/medication/stoptaking/:medicationId', auth(roles.OnlyUser), ownsMedication, medicationCtrl.stoptaking)
 api.put('/medication/changenotes/:medicationId', auth(roles.OnlyUser), ownsMedication, medicationCtrl.changenotes)
@@ -237,9 +209,6 @@ api.post('/massiveseizuresdose/:patientId', auth(roles.OnlyUser), ownsPatient, d
 
 
 // seizuresCtrl routes, using the controller seizures, this controller has methods
-api.post('/openraito/feels/dates/:patientId', sharedCtrl.shared(), feelCtrl.getFeelsDates)
-api.post('/openraito/v2/feels/dates/:patientId', sharedCtrl.shared2(), feelCtrl.getFeelsDates)
-api.post('/openraito/invitation/feels/dates/:patientId', sharedCtrl.sharedInvitation(), feelCtrl.getFeelsDates)
 api.post('/feels/dates/:patientId',auth(roles.All), ownsPatient, feelCtrl.getFeelsDates)
 api.get('/feels/:patientId', auth(roles.UserResearcher), ownsPatient, feelCtrl.getFeels)
 api.post('/feel/:patientId', auth(roles.OnlyUser), ownsPatient, feelCtrl.saveFeel)
@@ -284,19 +253,11 @@ api.get('/issuer/issuance-response/:sessionId',auth(roles.UserResearcher), vcSer
 api.get('/issuer/getAll/:patientId',auth(roles.UserResearcher), ownsPatient, vcServiceCtrl.getAllVC)
 
 //verifier
-api.get('/verifier/:patientId',auth(roles.UserResearcher), ownsPatient, verifierServiceCtrl.presentationRequest)
-api.post('/verifier/presentation-request-callback', verifierServiceCtrl.presentationRequestCallback)
-api.get('/verifier/presentation-response/:sessionId', verifierServiceCtrl.presentationResponse)
-api.post('/verifier/presentation-response-b2c', verifierServiceCtrl.presentationResponseb2c)
 
 //resources
 api.get('/resources/questionnaire/:questionnaireId',auth(roles.All), resourcesCtrl.getQuestionnaire)
 api.post('/resources/questionnaire/:groupId',auth(roles.All), resourcesCtrl.newQuestionnaire)
 api.put('/resources/questionnaire/:groupId',auth(roles.All), resourcesCtrl.updateQuestionnaire)
-api.post('/resources/questionnaire/add/:groupId',auth(roles.All), resourcesCtrl.addlinkQuestionnaire)
-api.post('/resources/questionnaire/remove/:groupId',auth(roles.All), resourcesCtrl.deletelinkQuestionnaire)
-api.get('/resources/questionnaires/all',auth(roles.All), resourcesCtrl.getAllQuestionnaires)
-api.post('/resources/questionnaire/rate/:groupId',auth(roles.All), resourcesCtrl.rateQuestionnaire)
 api.get('/group/configfile/:groupId', resourcesCtrl.getconfigFile)
 
 //services OPENAI
