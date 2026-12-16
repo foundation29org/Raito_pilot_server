@@ -133,7 +133,17 @@ api.delete('/superadmin/lang/:userIdAndLang', auth(roles.SuperAdmin), superAdmni
 api.post('/admin/lang/:userId', auth(roles.Admin), admninLangCtrl.requestLangFile)
 api.put('/admin/lang/:userId', auth(roles.Admin), admninLangCtrl.requestaddlang)
 
+api.post('/eo/onlypatients/:groupId', auth(roles.Admin), eoCtrl.getOnlyPatients)
+api.get('/eo/patients/:groupId', auth(roles.Admin), eoCtrl.getPatients)
 api.get('/eo/patient/:patientId', auth(roles.All), ownsPatient, eoCtrl.getInfoPatient)
+api.get('/eo/drugs/:groupId', auth(roles.Admin), eoCtrl.getDrugs)
+api.get('/eo/phenotypes/:groupId', auth(roles.Admin), eoCtrl.getPhenotypes)
+api.get('/eo/feels/:groupId', auth(roles.Admin), eoCtrl.getFeels)
+api.get('/eo/proms/:groupId', auth(roles.Admin), eoCtrl.getProms)
+api.get('/eo/seizures/:groupId', auth(roles.Admin), eoCtrl.getSeizures)
+api.get('/eo/weights/:groupId', auth(roles.Admin), eoCtrl.getWeights)
+api.get('/eo/heights/:groupId', auth(roles.Admin), eoCtrl.getHeights)
+api.get('/eo/consent/:patientId', auth(roles.Admin), ownsPatient, eoCtrl.haveConsent)
 
 //googledrive
 api.get('/eo/createbackup/:patientId', auth(roles.OnlyUser), ownsPatient, eoCtrl.createBackup)
@@ -172,6 +182,8 @@ api.post('/massiveseizures/:patientId', auth(roles.OnlyUser), ownsPatient, seizu
 api.get('/inmunodeficiencies/:patientId', auth(roles.UserResearcher), ownsPatient, inmunodeficienciesCtrl.getInmunodeficiencies)
 api.post('/inmunodeficiencies/:patientId', auth(roles.UserResearcher), ownsPatient, inmunodeficienciesCtrl.saveInmunodeficiencies)
 api.put('/inmunodeficiencies/:inmunoId', auth(roles.UserResearcher), ownsInmuno, inmunodeficienciesCtrl.updateInmunodeficiencies)
+api.get('/eo/inmunodeficienciesfhir/:groupId', auth(roles.Admin), inmunodeficienciesCtrl.getFhirInmunodeficiencies)
+api.get('/eo/inmunodeficiencies/:groupId', auth(roles.Admin), inmunodeficienciesCtrl.getAllInmunodeficiencies)
 
 //appointments
 api.get('/lastappointments/:patientId', auth(roles.UserResearcher), ownsPatient, appointmentsCtrl.getLastAppointments)
