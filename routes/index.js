@@ -20,6 +20,7 @@ const inmunodeficienciesCtrl = require('../controllers/user/patient/inmunodefici
 const appointmentsCtrl = require('../controllers/user/patient/appointments')
 const groupCtrl = require('../controllers/all/group')
 const medicationCtrl = require('../controllers/user/patient/medication')
+const { ownsPatient, ownsWeight, ownsHeight } = require('../middlewares/patientOwner')
 const doseCtrl = require('../controllers/user/patient/dose')
 const feelCtrl = require('../controllers/user/patient/feel')
 const promCtrl = require('../controllers/user/patient/questionnaire')
@@ -230,9 +231,9 @@ api.put('/medication/changenotes/:medicationId', auth(roles.OnlyUser), medicatio
 api.put('/medication/sideeffect/:medicationId', auth(roles.OnlyUser), medicationCtrl.sideeffect)
 api.post('/massivesdrugs/:patientId', auth(roles.OnlyUser), medicationCtrl.saveMassiveDrugs)
 
-api.get('/dose/:patientId', auth(roles.All), doseCtrl.getDoses)
-api.post('/dose/:patientId', auth(roles.OnlyUser), doseCtrl.saveDose)
-api.post('/massiveseizuresdose/:patientId', auth(roles.OnlyUser), doseCtrl.saveMassiveDose)
+api.get('/dose/:patientId', auth(roles.All), ownsPatient, doseCtrl.getDoses)
+api.post('/dose/:patientId', auth(roles.OnlyUser), ownsPatient, doseCtrl.saveDose)
+api.post('/massiveseizuresdose/:patientId', auth(roles.OnlyUser), ownsPatient, doseCtrl.saveMassiveDose)
 
 
 // seizuresCtrl routes, using the controller seizures, this controller has methods
@@ -257,16 +258,16 @@ api.post('/upload', auth(roles.OnlyUser), docsCtrl.uploadFile)
 api.post('/deleteBlob', auth(roles.OnlyUser), docsCtrl.deleteBlob)
 
 // weightinfo routes, using the controller socialinfo, this controller has methods
-api.get('/weight/:patientId', auth(roles.All), weightCtrl.getWeight)
+api.get('/weight/:patientId', auth(roles.All), ownsPatient, weightCtrl.getWeight)
 api.get('/weights/:patientId', auth(roles.UserResearcher), weightCtrl.getHistoryWeight)
-api.post('/weight/:patientId', auth(roles.OnlyUser), weightCtrl.saveWeight)
-api.delete('/weight/:weightId', auth(roles.OnlyUser), weightCtrl.deleteWeight)//de momento no se usa
+api.post('/weight/:patientId', auth(roles.OnlyUser), ownsPatient, weightCtrl.saveWeight)
+api.delete('/weight/:weightId', auth(roles.OnlyUser), ownsWeight, weightCtrl.deleteWeight)//de momento no se usa
 
 // heighteinfo routes, using the controller socialinfo, this controller has methods
-api.get('/height/:patientId', auth(roles.All), heightCtrl.getHeight)
+api.get('/height/:patientId', auth(roles.All), ownsPatient, heightCtrl.getHeight)
 api.get('/heights/:patientId', auth(roles.UserResearcher), heightCtrl.getHistoryHeight)
-api.post('/height/:patientId', auth(roles.OnlyUser), heightCtrl.saveHeight)
-api.delete('/height/:heightId', auth(roles.OnlyUser), heightCtrl.deleteHeight)//de momento no se usa
+api.post('/height/:patientId', auth(roles.OnlyUser), ownsPatient, heightCtrl.saveHeight)
+api.delete('/height/:heightId', auth(roles.OnlyUser), ownsHeight, heightCtrl.deleteHeight)//de momento no se usa
 
 // openraito
 api.get('/openraito/patient/generalshare/:patientId', auth(roles.UserResearcher), openRaitoCtrl.getGeneralShare)
