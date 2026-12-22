@@ -4,10 +4,15 @@ const axios = require('axios');
 function callBook (req, res){
   var jsonText = req.body;
   console.log(jsonText)
-  let funct = req.body.funct;
-  if(req.body.funct=='duchenne'){
-    funct = 'duchenne';
+  const allowedFunctions = new Set(['duchenne']);
+  const requestedFunct = req.body && req.body.funct;
+  if (!allowedFunctions.has(requestedFunct)) {
+    return res.status(400).send({
+      "msg": "Invalid function",
+      "status": 400
+    })
   }
+  const funct = requestedFunct;
   //const functionUrl = `http://127.0.0.1:7071/api/${funct}?code=${config.functionKey}`;
   const functionUrl = `https://af29.azurewebsites.net/api/${funct}?code=${config.functionKey}`;
   axios.post(functionUrl, jsonText)
