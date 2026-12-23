@@ -40,7 +40,7 @@
     "nodemailer-express-handlebars": "^6.1.2"
   },
   "devDependencies": {
-    "jasmine": "^5.4.0",
+    "jasmine": "^7.1.0",
     "nodemon": "^3.1.9"
   },
   "overrides": {
