@@ -2,6 +2,7 @@
 'use strict'
 
 const express = require('express')
+const fileUpload = require('express-fileupload')
 
 const userCtrl = require('../controllers/all/user')
 const langCtrl = require('../controllers/all/lang')
@@ -20,7 +21,7 @@ const inmunodeficienciesCtrl = require('../controllers/user/patient/inmunodefici
 const appointmentsCtrl = require('../controllers/user/patient/appointments')
 const groupCtrl = require('../controllers/all/group')
 const medicationCtrl = require('../controllers/user/patient/medication')
-const { ownsAppointment, ownsDocument, ownsDrugAndPatient, ownsFeel, ownsHeight, ownsInmuno, ownsMedication, ownsMedicationAndPatient, ownsPatient, ownsPatientAndMedication, ownsPhenotype, ownsPhenotypeHistory, ownsSeizure, ownsUser, ownsWeight } = require('../middlewares/patientOwner')
+const { ownsAppointment, ownsDocument, ownsDrugAndPatient, ownsFeel, ownsGroup, ownsHeight, ownsInmuno, ownsMedication, ownsMedicationAndPatient, ownsPatient, ownsPatientAndMedication, ownsPhenotype, ownsPhenotypeHistory, ownsSeizure, ownsUser, ownsWeight } = require('../middlewares/patientOwner')
 const doseCtrl = require('../controllers/user/patient/dose')
 const feelCtrl = require('../controllers/user/patient/feel')
 const promCtrl = require('../controllers/user/patient/questionnaire')
@@ -38,11 +39,24 @@ const bookCtrl = require('../services/book')
 const auth = require('../middlewares/auth')
 const sharedCtrl = require('../middlewares/shared')
 const roles = require('../middlewares/roles')
+const expressRateLimit = require('express-rate-limit')
 const rateLimit = require('../middlewares/ratelimit')
 const limitPublic = rateLimit.limit(10, 15*60*1000)
 const limitLogin = rateLimit.limit(30, 15*60*1000)
+// Solo /upload recibe archivos: se leen tras comprobar la sesión y con tamaño máximo
+const readUpload = fileUpload({ limits: { fileSize: 50*1024*1024, files: 1 }, abortOnLimit: true })
 const cors = require('cors');
 const api = express.Router()
+// Toda la API: 300 peticiones por minuto y dirección. Los límites de cada ruta siguen aparte.
+// Se declara aquí, y no con rateLimit.limit, para que CodeQL lo reconozca.
+api.use(expressRateLimit({
+	windowMs: 60*1000,
+	max: 300,
+	standardHeaders: true,
+	legacyHeaders: false,
+	message: { message: 'Too many requests' },
+	keyGenerator: rateLimit.clientKey
+}))
 const config= require('../config')
 const dbConnect = require('../db_connect')
 const whitelist = config.allowedOrigins;
@@ -133,16 +147,16 @@ api.delete('/superadmin/lang/:userIdAndLang', auth(roles.SuperAdmin), superAdmni
 api.post('/admin/lang/:userId', auth(roles.Admin), admninLangCtrl.requestLangFile)
 api.put('/admin/lang/:userId', auth(roles.Admin), admninLangCtrl.requestaddlang)
 
-api.post('/eo/onlypatients/:groupId', auth(roles.Admin), eoCtrl.getOnlyPatients)
-api.get('/eo/patients/:groupId', auth(roles.Admin), eoCtrl.getPatients)
+api.post('/eo/onlypatients/:groupId', auth(roles.Admin), ownsGroup, eoCtrl.getOnlyPatients)
+api.get('/eo/patients/:groupId', auth(roles.Admin), ownsGroup, eoCtrl.getPatients)
 api.get('/eo/patient/:patientId', auth(roles.All), ownsPatient, eoCtrl.getInfoPatient)
-api.get('/eo/drugs/:groupId', auth(roles.Admin), eoCtrl.getDrugs)
-api.get('/eo/phenotypes/:groupId', auth(roles.Admin), eoCtrl.getPhenotypes)
-api.get('/eo/feels/:groupId', auth(roles.Admin), eoCtrl.getFeels)
-api.get('/eo/proms/:groupId', auth(roles.Admin), eoCtrl.getProms)
-api.get('/eo/seizures/:groupId', auth(roles.Admin), eoCtrl.getSeizures)
-api.get('/eo/weights/:groupId', auth(roles.Admin), eoCtrl.getWeights)
-api.get('/eo/heights/:groupId', auth(roles.Admin), eoCtrl.getHeights)
+api.get('/eo/drugs/:groupId', auth(roles.Admin), ownsGroup, eoCtrl.getDrugs)
+api.get('/eo/phenotypes/:groupId', auth(roles.Admin), ownsGroup, eoCtrl.getPhenotypes)
+api.get('/eo/feels/:groupId', auth(roles.Admin), ownsGroup, eoCtrl.getFeels)
+api.get('/eo/proms/:groupId', auth(roles.Admin), ownsGroup, eoCtrl.getProms)
+api.get('/eo/seizures/:groupId', auth(roles.Admin), ownsGroup, eoCtrl.getSeizures)
+api.get('/eo/weights/:groupId', auth(roles.Admin), ownsGroup, eoCtrl.getWeights)
+api.get('/eo/heights/:groupId', auth(roles.Admin), ownsGroup, eoCtrl.getHeights)
 api.get('/eo/consent/:patientId', auth(roles.Admin), ownsPatient, eoCtrl.haveConsent)
 
 //googledrive
@@ -182,8 +196,8 @@ api.post('/massiveseizures/:patientId', auth(roles.OnlyUser), ownsPatient, seizu
 api.get('/inmunodeficiencies/:patientId', auth(roles.UserResearcher), ownsPatient, inmunodeficienciesCtrl.getInmunodeficiencies)
 api.post('/inmunodeficiencies/:patientId', auth(roles.UserResearcher), ownsPatient, inmunodeficienciesCtrl.saveInmunodeficiencies)
 api.put('/inmunodeficiencies/:inmunoId', auth(roles.UserResearcher), ownsInmuno, inmunodeficienciesCtrl.updateInmunodeficiencies)
-api.get('/eo/inmunodeficienciesfhir/:groupId', auth(roles.Admin), inmunodeficienciesCtrl.getFhirInmunodeficiencies)
-api.get('/eo/inmunodeficiencies/:groupId', auth(roles.Admin), inmunodeficienciesCtrl.getAllInmunodeficiencies)
+api.get('/eo/inmunodeficienciesfhir/:groupId', auth(roles.Admin), ownsGroup, inmunodeficienciesCtrl.getFhirInmunodeficiencies)
+api.get('/eo/inmunodeficiencies/:groupId', auth(roles.Admin), ownsGroup, inmunodeficienciesCtrl.getAllInmunodeficiencies)
 
 //appointments
 api.get('/lastappointments/:patientId', auth(roles.UserResearcher), ownsPatient, appointmentsCtrl.getLastAppointments)
@@ -235,7 +249,7 @@ api.get('/documents/:patientId', auth(roles.UserResearcher), ownsPatient, docsCt
 api.post('/document/:patientId', auth(roles.OnlyUser), ownsPatient, docsCtrl.saveDocument)
 api.put('/document/:documentId', auth(roles.OnlyUser), ownsDocument, docsCtrl.updateDocument)
 api.delete('/document/:documentId', auth(roles.OnlyUser), ownsDocument, docsCtrl.deleteDocument)
-api.post('/upload', auth(roles.OnlyUser), docsCtrl.uploadFile)
+api.post('/upload', auth(roles.OnlyUser), readUpload, docsCtrl.uploadFile)
 api.post('/deleteBlob', auth(roles.OnlyUser), docsCtrl.deleteBlob)
 
 // weightinfo routes, using the controller socialinfo, this controller has methods
@@ -268,8 +282,8 @@ api.get('/issuer/getAll/:patientId',auth(roles.UserResearcher), ownsPatient, vcS
 
 //resources
 api.get('/resources/questionnaire/:questionnaireId',auth(roles.All), resourcesCtrl.getQuestionnaire)
-api.post('/resources/questionnaire/:groupId',auth(roles.All), resourcesCtrl.newQuestionnaire)
-api.put('/resources/questionnaire/:groupId',auth(roles.All), resourcesCtrl.updateQuestionnaire)
+api.post('/resources/questionnaire/:groupId',auth(roles.AdminSuperAdmin), ownsGroup, resourcesCtrl.newQuestionnaire)
+api.put('/resources/questionnaire/:groupId',auth(roles.AdminSuperAdmin), ownsGroup, resourcesCtrl.updateQuestionnaire)
 api.get('/group/configfile/:groupId', resourcesCtrl.getconfigFile)
 
 //services OPENAI

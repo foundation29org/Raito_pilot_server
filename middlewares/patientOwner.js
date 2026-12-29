@@ -2,6 +2,7 @@
 
 const Patient = require('../models/patient')
 const User = require('../models/user')
+const Group = require('../models/group')
 const Weight = require('../models/weight')
 const Height = require('../models/height')
 const Seizures = require('../models/seizures')
@@ -15,13 +16,33 @@ const Inmunodeficiencies = require('../models/inmunodeficiencies')
 const crypt = require('../services/crypt')
 
 // auth(roles) solo valida el token y el rol: no que el paciente de la URL sea del usuario.
-// Un usuario con rol "User" solo puede tocar pacientes que ha creado el. Los demas roles
-// (admin, investigador, clinico) siguen como antes: se controlan por sus propias rutas.
+// Un usuario con rol "User" solo puede tocar pacientes que ha creado el, y un "Admin" los de su
+// grupo. Los demas roles (investigador, clinico) siguen como antes.
 async function isAllowed (userId, patientId) {
 	if (!patientId) return false
 	if (await Patient.exists({ _id: patientId, createdBy: userId })) return true
-	const user = await User.findById(userId).select('role').lean()
-	return !!user && user.role !== 'User'
+	const user = await User.findById(userId).select('role group').lean()
+	if (!user || user.role === 'User') return false
+	if (user.role !== 'Admin') return true
+	const patient = await Patient.findById(patientId).select('group').lean()
+	return !!patient && isOwnGroup(user, patient.group)
+}
+
+// La cuenta puede tener guardado el identificador del grupo o su nombre.
+async function isOwnGroup (user, groupId) {
+	if (!groupId || !user.group || user.group === 'None') return false
+	if (String(user.group) === String(groupId)) return true
+	const group = await Group.findById(groupId).select('name').lean()
+	return !!group && !!group.name && group.name === user.group
+}
+
+// :groupId debe ser el grupo de quien administra. Los identificadores de grupo son publicos.
+async function ownsGroup (req, res, next) {
+	try {
+		const user = await User.findById(req.user).select('role group').lean()
+		if (user && (user.role === 'SuperAdmin' || (user.role === 'Admin' && await isOwnGroup(user, req.params.groupId)))) return next()
+	} catch (e) { /* sin permiso */ }
+	return res.status(403).send({ message: 'Access denied.' })
 }
 
 function ownsPatient (req, res, next) {
@@ -36,6 +57,8 @@ function ownsRecord (Model, param) {
 	return async function (req, res, next) {
 		try {
 			const record = await Model.findById(req.params[param]).select('createdBy').lean()
+			// los controladores guardan el cuerpo tal cual: el registro no puede cambiar de paciente
+			if (req.body) delete req.body.createdBy
 			// si no existe, el controlador responde como siempre
 			if (!record) return next()
 			return (await isAllowed(req.user, String(record.createdBy))) ? next() : res.status(403).send({ message: 'Access denied.' })
@@ -66,7 +89,7 @@ function ownsCompound (param, patientPart, medicationPart) {
 	}
 }
 
-// :userId debe ser el propio usuario (cifrado o no, segun la ruta); los roles distintos de User siguen como antes.
+// :userId debe ser el propio usuario (cifrado o no, segun la ruta). Solo SuperAdmin puede tocar la cuenta de otra persona.
 async function ownsUser (req, res, next) {
 	try {
 		const raw = String(req.params.userId)
@@ -74,7 +97,7 @@ async function ownsUser (req, res, next) {
 		try { decrypted = crypt.decrypt(raw) } catch (e) { /* algunas rutas pasan el id sin cifrar */ }
 		if (String(req.user) === raw || String(req.user) === String(decrypted)) return next()
 		const user = await User.findById(req.user).select('role').lean()
-		if (user && user.role !== 'User') return next()
+		if (user && user.role === 'SuperAdmin') return next()
 		return res.status(403).send({ message: 'Access denied.' })
 	} catch (e) {
 		return res.status(403).send({ message: 'Access denied.' })
@@ -84,6 +107,7 @@ async function ownsUser (req, res, next) {
 module.exports = {
 	ownsPatient,
 	ownsUser,
+	ownsGroup,
 	ownsWeight: ownsRecord(Weight, 'weightId'),
 	ownsHeight: ownsRecord(Height, 'heightId'),
 	ownsSeizure: ownsRecord(Seizures, 'seizureId'),

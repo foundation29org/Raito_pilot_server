@@ -254,7 +254,7 @@ async function getQuestionnaire(req, res) {
         const json = await getFileFromBlobStorage(url);
         res.status(200).send(json);
     } catch (error) {
-        console.log(`Error fetching ${url}:`, error);
+        console.log('Error fetching %s:', url, error);
         res.status(208).send({ message: 'The questionnaire does not exist' });
     }
 }
@@ -903,12 +903,12 @@ async function getconfigFile(req, res) {
         const json = await getFileFromBlobStorage(url);
         res.status(200).send(json);
     } catch (error) {
-        console.log(`Error fetching ${url}:`, error);
+        console.log('Error fetching %s:', url, error);
         try {
             const json = await getFileFromBlobStorage(fallbackUrl);
             res.status(200).send(json);
         } catch (fallbackError) {
-            console.log(`Error fetching fallback ${fallbackUrl}:`, fallbackError);
+            console.log('Error fetching fallback %s:', fallbackUrl, fallbackError);
             res.status(500).send({ error: 'Could not fetch configuration file.' });
         }
     }

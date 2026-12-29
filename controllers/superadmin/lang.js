@@ -9,11 +9,15 @@ const crypt = require('../../services/crypt')
 const fs = require('fs');
 const translate = require('@iamtraction/google-translate');
 
+// El código forma parte del nombre de un archivo: solo letras, como 'es' o 'pt-BR'
+const LANG_CODE = /^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})?$/
+
 async function updateLangFile (req, res){
 	try {
 		let userId= crypt.decrypt(req.params.userId);
 		let lang = req.body.lang;
 		let jsonData = req.body.jsonData;
+		if(!LANG_CODE.test(lang)) return res.status(400).send({message: 'Invalid language code'})
 		const user = await User.findById(userId).select('-_id -__v -confirmationCode -loginAttempts -lastLogin');
 		if(!user) return res.status(404).send({code: 208, message: 'The user does not exist'})
 
@@ -43,7 +47,8 @@ async function addlang (req, res){
 
 		if(user.role == 'SuperAdmin'){
 
-		  let code = req.body.code;
+		  let code = String(req.body.code);
+			if(!LANG_CODE.test(code)) return res.status(400).send({message: 'Invalid language code'})
 			let name = req.body.name;
 			const langfound = await Lang.findOne({ 'code': code });
 			if(langfound) return res.status(200).send({message: 'already exists'})
@@ -157,7 +162,8 @@ async function deletelang (req, res){
 
 		if(user.role == 'SuperAdmin'){
 
-		  let code = params[1];
+		  let code = String(params[1]);
+			if(!LANG_CODE.test(code)) return res.status(400).send({message: 'Invalid language code'})
 
 			fs.unlink('./dist/assets/i18n/'+code+'.json', async function(err){
         if(err) res.status(403).send({message: 'fail'});
