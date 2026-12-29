@@ -1,7 +1,8 @@
 'use strict'
 
 const net = require('net')
-const { rateLimit, ipKeyGenerator } = require('express-rate-limit')
+const rateLimit = require('express-rate-limit')
+const { ipKeyGenerator } = require('express-rate-limit')
 
 // App Service añade al final de X-Forwarded-For la dirección real, con puerto. Los valores
 // anteriores los puede escribir quien llama, así que no se usan.
