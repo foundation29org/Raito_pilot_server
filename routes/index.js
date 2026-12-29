@@ -39,6 +39,7 @@ const bookCtrl = require('../services/book')
 const auth = require('../middlewares/auth')
 const sharedCtrl = require('../middlewares/shared')
 const roles = require('../middlewares/roles')
+const expressRateLimit = require('express-rate-limit')
 const rateLimit = require('../middlewares/ratelimit')
 const limitPublic = rateLimit.limit(10, 15*60*1000)
 const limitLogin = rateLimit.limit(30, 15*60*1000)
@@ -46,6 +47,16 @@ const limitLogin = rateLimit.limit(30, 15*60*1000)
 const readUpload = fileUpload({ limits: { fileSize: 50*1024*1024, files: 1 }, abortOnLimit: true })
 const cors = require('cors');
 const api = express.Router()
+// Toda la API: 300 peticiones por minuto y dirección. Los límites de cada ruta siguen aparte.
+// Se declara aquí, y no con rateLimit.limit, para que CodeQL lo reconozca.
+api.use(expressRateLimit({
+	windowMs: 60*1000,
+	max: 300,
+	standardHeaders: true,
+	legacyHeaders: false,
+	message: { message: 'Too many requests' },
+	keyGenerator: rateLimit.clientKey
+}))
 const config= require('../config')
 const dbConnect = require('../db_connect')
 const whitelist = config.allowedOrigins;

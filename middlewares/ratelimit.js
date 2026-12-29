@@ -13,6 +13,8 @@ function clientIp (req) {
 	return net.isIP(address) ? address : (req.ip || '')
 }
 
+const clientKey = (req) => ipKeyGenerator(clientIp(req))
+
 // Límite por dirección, en memoria. Suficiente para una instancia.
 function limit (max, windowMs) {
 	return rateLimit({
@@ -21,8 +23,8 @@ function limit (max, windowMs) {
 		standardHeaders: true,
 		legacyHeaders: false,
 		message: { message: 'Too many requests' },
-		keyGenerator: (req) => ipKeyGenerator(clientIp(req))
+		keyGenerator: clientKey
 	})
 }
 
-module.exports = { limit, clientIp }
+module.exports = { limit, clientIp, clientKey }

@@ -24,8 +24,6 @@ function setCrossDomain(req, res, next) {
   next();
 }
 
-// Antes de leer el cuerpo: 300 peticiones por minuto y dirección. Los límites de cada ruta siguen aparte.
-app.use('/api', limit(300, 60*1000));
 app.use(bodyParser.urlencoded({limit: '50mb', extended: false}))
 app.use(bodyParser.json({limit: '50mb'}))
 // quita claves "$..." de body, query y params: evita inyeccion de operadores de MongoDB
