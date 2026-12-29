@@ -20,7 +20,7 @@
     "@azure/storage-blob": "^12.27.0",
     "@iamtraction/google-translate": "^1.1.2",
     "async": "^2.6.4",
-    "axios": "^1.20.0",
+    "axios": "^1.22.0",
     "bcryptjs": "^2.4.3",
     "body-parser": "^1.20.6",
     "compression": "^1.8.2",
