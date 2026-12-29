@@ -89,7 +89,7 @@ function ownsCompound (param, patientPart, medicationPart) {
 	}
 }
 
-// :userId debe ser el propio usuario (cifrado o no, segun la ruta); los roles distintos de User siguen como antes.
+// :userId debe ser el propio usuario (cifrado o no, segun la ruta). Solo SuperAdmin puede tocar la cuenta de otra persona.
 async function ownsUser (req, res, next) {
 	try {
 		const raw = String(req.params.userId)
@@ -97,7 +97,7 @@ async function ownsUser (req, res, next) {
 		try { decrypted = crypt.decrypt(raw) } catch (e) { /* algunas rutas pasan el id sin cifrar */ }
 		if (String(req.user) === raw || String(req.user) === String(decrypted)) return next()
 		const user = await User.findById(req.user).select('role').lean()
-		if (user && user.role !== 'User') return next()
+		if (user && user.role === 'SuperAdmin') return next()
 		return res.status(403).send({ message: 'Access denied.' })
 	} catch (e) {
 		return res.status(403).send({ message: 'Access denied.' })

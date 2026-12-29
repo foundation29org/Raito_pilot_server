@@ -66,6 +66,14 @@ describe('ownership middleware', () => {
 		expect(await patient('byId', 'p3')).toBe(403)
 	})
 
+	it('lets each account reach only itself', async () => {
+		const account = (user, userId) => run(owner.ownsUser, { user, params: { userId } })
+		expect(await account('u1', 'u1')).toBe('next')
+		expect(await account('byId', 'byId')).toBe('next')
+		expect(await account('u1', 'byId')).toBe(403)
+		expect(await account('byId', 'u1')).toBe(403)
+	})
+
 	it('does not let an update move a record to another patient', async () => {
 		const req = { user: 'u1', params: { documentId: 'd1' }, body: { createdBy: 'p2', name: 'x' } }
 		expect(await run(owner.ownsDocument, req)).toBe('next')
