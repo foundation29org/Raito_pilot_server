@@ -81,7 +81,7 @@ async function testOneDose(actualdose, patientId, res){
 
 async function updateDose (actualdose, res){
 	try {
-		return await Dose.findByIdAndUpdate(actualdose._id, actualdose, { select: '-createdBy', new: true })
+		return await Dose.findByIdAndUpdate(actualdose._id, actualdose, { select: '-createdBy', returnDocument: 'after' })
 	} catch (err) {
 		if (!res.headersSent) {
 			res.status(500).send({message: `Failed to update in the database: ${err} `})

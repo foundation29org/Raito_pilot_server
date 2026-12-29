@@ -78,7 +78,7 @@ async function updateSeizure (req, res){
 		let seizureId= req.params.seizureId;
 		let update = req.body
 
-		const eventdbUpdated = await Seizures.findByIdAndUpdate(seizureId, update, {select: '-createdBy', new: true});
+		const eventdbUpdated = await Seizures.findByIdAndUpdate(seizureId, update, {select: '-createdBy', returnDocument: 'after'});
 		res.status(200).send({message: 'Eventdb updated', eventdb: eventdbUpdated})
 	} catch (err) {
 		return res.status(500).send({message: `Error making the request: ${err}`})

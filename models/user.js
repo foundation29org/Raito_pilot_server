@@ -34,7 +34,7 @@ const UserSchema = Schema({
 		lowercase: true,
 		unique: true,
 		required: 'Email address is required',
-		match: [/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/, 'Please fill a valid email address']
+		match: [/^\w+(?:[.-]\w+)*@\w+(?:[.-]\w+)*\.\w{2,3}$/, 'Please fill a valid email address']
 	},
 	password: { type: String, select: false, required: true, minlength: [8, 'Password too short'] },
 	role: { type: String, required: true, enum: ['User', 'Clinical', 'Admin'], default: 'User' },
@@ -70,7 +70,11 @@ const UserSchema = Schema({
 	},
 	backupF29: { type: Date, default: null },
 	provider: { type: String, default: '' },
-	emailVerified: { type: Boolean, default: false }
+	emailVerified: { type: Boolean, default: false },
+	termsAccepted: {
+		date: { type: Date, default: null },
+		version: { type: String, default: '' }
+	}
 })
 
 
@@ -80,20 +84,12 @@ UserSchema.virtual('isLocked').get(function () {
 	return !!(this.lockUntil && this.lockUntil > Date.now());
 });
 
-UserSchema.pre('save', function (next) {
-	let user = this
-	if (!user.isModified('password')) return next()
-
-	bcrypt.genSalt(10, (err, salt) => {
-		if (err) return next(err)
-
-		bcrypt.hash(user.password, salt, (err, hash) => {
-			if (err) return next(err)
-
-			user.password = hash
-			next()
-		})
-	})
+// Mongoose 9 ya no pasa next() a los hooks: con el estilo antiguo la clave se guardaba sin cifrar
+// y cualquier save() sin cambio de clave fallaba. Se usa una funcion async.
+UserSchema.pre('save', async function () {
+	if (!this.isModified('password')) return
+	const salt = await bcrypt.genSalt(10)
+	this.password = await bcrypt.hash(this.password, salt)
 })
 
 UserSchema.methods.comparePassword = function (candidatePassword, cb) {

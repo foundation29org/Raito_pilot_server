@@ -4,7 +4,7 @@ module.exports = {
  port: process.env.PORT,
  dbaccounts: process.env.MONGODBACCOUNTS, // If you are developing, add a second parameter with "||" and mongodb data, in prod the first
  dbdata: process.env.MONGODBDATA, // If you are developing, add a second parameter with "||" and mongodb data, in prod the first
- SECRET_TOKEN: undefined, // jwt secret token
+ SECRET_TOKEN: process.env.SECRET_TOKEN, // jwt secret token
  TRANSPORTER_OPTIONS : { // configure the secret keys fot the transporter options, we use nodemailer as transporter
    host: undefined,
    port: undefined,
