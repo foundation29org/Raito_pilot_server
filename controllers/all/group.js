@@ -277,7 +277,7 @@ async function updateGroup (req, res){
   if(!user) return res.status(404).send({code: 208, message: 'The user does not exist'})
 
   if(user.role == 'SuperAdmin'){
-    await Group.findOneAndUpdate({_id: req.body._id}, {$set:{email: req.body.email, subscription:req.body.subscription, defaultLang:req.body.defaultLang}}, {new: true});
+    await Group.findOneAndUpdate({_id: req.body._id}, {$set:{email: req.body.email, subscription:req.body.subscription, defaultLang:req.body.defaultLang}}, {returnDocument: 'after'});
     res.status(200).send({message: 'Group updated'})
 
   }else{
@@ -442,7 +442,7 @@ async function updatePhenotypeGroup (req, res){
 
   if(user.role == 'SuperAdmin'){
     let groupId= req.body._id;
-    await Group.findOneAndUpdate({_id: groupId}, {$set:{phenotype:req.body.phenotype}}, {new: true});
+    await Group.findOneAndUpdate({_id: groupId}, {$set:{phenotype:req.body.phenotype}}, {returnDocument: 'after'});
     res.status(200).send({message: 'Phenotype updated'})
 
   }else{
@@ -798,7 +798,7 @@ function updatePromsGroup (req, res){
     if(user.role == 'SuperAdmin'){
 
       let groupName= req.body.name;
-      Group.findOneAndUpdate({name: groupName}, {$set:{proms:req.body.proms}}, {new: true}, function(err, groupUpdated){
+      Group.findOneAndUpdate({name: groupName}, {$set:{proms:req.body.proms}}, {returnDocument: 'after'}, function(err, groupUpdated){
         if (err) return res.status(500).send({message: `Error making the request: ${err}`})
         res.status(200).send({message: 'Proms updated'})
       })

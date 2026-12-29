@@ -19,7 +19,7 @@ async function saveMassiveResources (req, res){
 
 	let patientId= crypt.decrypt(req.params.patientId);
 	var promises = [];
-	if (req.body.length > 0) {
+	if (Array.isArray(req.body) && req.body.length > 0) {
 		for (var i = 0; i<(req.body).length;i++){
 			var actualResource = (req.body)[i];
 			if(actualResource.resource.resourceType=='MedicationStatement'){
@@ -135,7 +135,7 @@ async function addPhenotype (actualResource, patientId){
 			let phenotypeId= phenotype._id;
 			let update = phenotype.data
 			update.push({id:actualResource.resource.valueString, onset:actualResource.resource.effectiveDateTime})
-			const phenotypeUpdated = await Phenotype.findByIdAndUpdate(phenotypeId, update, { new: true, select: '-createdBy'});
+			const phenotypeUpdated = await Phenotype.findByIdAndUpdate(phenotypeId, update, { returnDocument: 'after', select: '-createdBy'});
 			return {added:true,phenotypeUpdated:phenotypeUpdated};
 		}else{
 			let newPhenotype = new Phenotype()

@@ -209,10 +209,10 @@ async function updatePhenotype (req, res){
 	try {
 		let phenotypeId= req.params.phenotypeId;
 		let update = req.body
-		const phenotypeUpdated = await Phenotype.findByIdAndUpdate(phenotypeId, update, { new: true, select: '-createdBy'});
+		const phenotypeUpdated = await Phenotype.findByIdAndUpdate(phenotypeId, update, { returnDocument: 'after', select: '-createdBy'});
 		if (!phenotypeUpdated) return res.status(500).send({message: 'not found'})
 
-		const phenotypeCreatedBy = await Phenotype.findByIdAndUpdate(phenotypeId, update, {new: true});
+		const phenotypeCreatedBy = await Phenotype.findByIdAndUpdate(phenotypeId, update, {returnDocument: 'after'});
 		let phenotypeHistory = new PhenotypeHistory()
 		phenotypeHistory.data = req.body.data
 		phenotypeHistory.createdBy = phenotypeUpdated.createdBy

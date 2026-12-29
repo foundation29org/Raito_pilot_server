@@ -9,15 +9,33 @@ const Support = require('../../models/support')
 const serviceAuth = require('../../services/auth')
 const serviceEmail = require('../../services/email')
 const crypt = require('../../services/crypt')
+const consent = require('../../services/consent')
 const f29azureService = require("../../services/f29azure")
 const jose = require('jose')
+const crypto = require('crypto')
+const firebaseToken = require('../../services/firebaseToken')
 
-function signWith(req, res) {
-	// attempt to authenticate user
-	if (typeof req.body.email !== 'string' || typeof req.body.password !== 'string' || !req.body.email.trim() || !req.body.password) {
+async function signWith(req, res) {
+	// La identidad sale del ID token de Firebase, verificado aqui; el correo, la clave y el
+	// proveedor que mande el cliente no se usan. Sin token valido no se entra ni se crea cuenta.
+	if (typeof req.body.idToken !== 'string' || !req.body.idToken) {
 		return res.status(400).send({ message: 'Login failed' })
 	}
-	req.body.email = req.body.email.trim().toLowerCase();
+	let identity
+	try {
+		identity = await firebaseToken.verifyIdToken(req.body.idToken)
+	} catch (err) {
+		console.error('[user] signWith token rejected:', err && (err.code || err.message))
+		return res.status(401).send({ message: 'Login failed' })
+	}
+	// El cliente solo llama con el correo verificado; se exige tambien aqui.
+	if (!identity.emailVerified) {
+		return res.status(401).send({ message: 'Login failed' })
+	}
+	req.body.email = identity.email
+	req.body.password = crypto.createHash('sha512').update(identity.uid).digest('hex')
+	req.body.provider = identity.provider
+	req.body.emailVerified = true
 	User.getAuthenticated(req.body.email, req.body.password, async function (err, user, reason) {
 		if (err) return res.status(500).send({ message: err })
 
@@ -211,6 +229,35 @@ async function getUser(req, res) {
 	}
 }
 
+// Whether the logged-in user has accepted the current version of the privacy policy and terms.
+async function getTerms(req, res) {
+	try {
+		const user = await User.findById(req.user).select('termsAccepted');
+		if (!user) return res.status(404).send({ code: 208, message: `The user does not exist` })
+		const accepted = !!(user.termsAccepted && user.termsAccepted.date && user.termsAccepted.version === consent.TERMS_VERSION);
+		res.status(200).send({ accepted: accepted, version: consent.TERMS_VERSION, date: accepted ? user.termsAccepted.date : null })
+	} catch (err) {
+		console.error('[terms]', err && err.message);
+		return res.status(500).send({ message: 'Error making the request' })
+	}
+}
+
+// Records that the logged-in user accepts the current version, with the date.
+async function acceptTerms(req, res) {
+	try {
+		if (req.body.accepted !== true || req.body.version !== consent.TERMS_VERSION) {
+			return res.status(400).send({ message: 'Invalid request', version: consent.TERMS_VERSION })
+		}
+		const date = new Date();
+		const user = await User.findByIdAndUpdate(req.user, { termsAccepted: { date: date, version: consent.TERMS_VERSION } }, { returnDocument: 'after' }).select('termsAccepted');
+		if (!user) return res.status(404).send({ code: 208, message: `The user does not exist` })
+		res.status(200).send({ accepted: true, version: consent.TERMS_VERSION, date: date })
+	} catch (err) {
+		console.error('[terms]', err && err.message);
+		return res.status(500).send({ message: 'Error making the request' })
+	}
+}
+
 async function getSettings(req, res) {
 	try {
 		let userId = crypt.decrypt(req.params.userId);
@@ -237,7 +284,7 @@ async function updateUser(req, res) {
 			if (req.body && req.body[field] !== undefined) update[field] = req.body[field]
 		}
 
-		const userUpdated = await User.findByIdAndUpdate(userId, update, { select: '-_id userName lastName lang email signupDate massunit lengthunit iscaregiver', new: true });
+		const userUpdated = await User.findByIdAndUpdate(userId, update, { select: '-_id userName lastName lang email signupDate massunit lengthunit iscaregiver', returnDocument: 'after' });
 		res.status(200).send({ user: userUpdated })
 	} catch (err) {
 		return res.status(500).send({ message: `Error making the request: ${err}` })
@@ -293,7 +340,7 @@ async function changeiscaregiver (req, res){
 	try {
 		let userId= crypt.decrypt(req.params.userId);
 
-		await User.findByIdAndUpdate(userId, { iscaregiver: req.body.iscaregiver }, {select: '-createdBy', new: true});
+		await User.findByIdAndUpdate(userId, { iscaregiver: req.body.iscaregiver }, {select: '-createdBy', returnDocument: 'after'});
 		res.status(200).send({message: 'iscaregiver changed'})
 	} catch (err) {
 		return res.status(500).send({message: `Error making the request: ${err}`})
@@ -319,7 +366,7 @@ async function changeRangeDate (req, res){
 	try {
 		let userId= crypt.decrypt(req.params.userId);
 
-		await User.findByIdAndUpdate(userId, { rangeDate: req.body.rangeDate }, {select: '-createdBy', new: true});
+		await User.findByIdAndUpdate(userId, { rangeDate: req.body.rangeDate }, {select: '-createdBy', returnDocument: 'after'});
 		res.status(200).send({message: 'rangeDate changed'})
 	} catch (err) {
 		return res.status(500).send({message: `Error making the request: ${err}`})
@@ -330,6 +377,8 @@ module.exports = {
 	signWith,
 	getUser,
 	getSettings,
+	getTerms,
+	acceptTerms,
 	updateUser,
 	deleteUser,
 	sendEmail,

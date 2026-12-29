@@ -20,7 +20,7 @@ async function getGeneralShare(req, res) {
 async function setGeneralShare(req, res) {
     try {
         let patientId = crypt.decrypt(req.params.patientId);
-        await Patient.findByIdAndUpdate(patientId, { generalShare: req.body }, { select: '-createdBy', new: true });
+        await Patient.findByIdAndUpdate(patientId, { generalShare: req.body }, { select: '-createdBy', returnDocument: 'after' });
         res.status(200).send({ message: 'general share changed' })
     } catch (err) {
         return res.status(500).send({ message: `Error making the request: ${err}` })
@@ -40,7 +40,7 @@ async function getCustomShare(req, res) {
 async function setCustomShare(req, res) {
     try {
         let patientId = crypt.decrypt(req.params.patientId);
-        const patientUpdated = await Patient.findByIdAndUpdate(patientId, { customShare: req.body }, { select: '-createdBy', new: true });
+        const patientUpdated = await Patient.findByIdAndUpdate(patientId, { customShare: req.body }, { select: '-createdBy', returnDocument: 'after' });
         res.status(200).send({ message: 'custom share changed', customShare: patientUpdated.customShare })
     } catch (err) {
         return res.status(500).send({ message: `Error making the request: ${err}` })
@@ -111,7 +111,7 @@ async function setIndividualShare(req, res) {
     try {
         let patientId = crypt.decrypt(req.params.patientId);
         var info = {patientId: req.params.patientId, individualShare: req.body.individualShare[req.body.indexUpdated], type: 'Clinician'}
-        const patientUpdated = await Patient.findByIdAndUpdate(patientId, { individualShare: req.body.individualShare }, { new: true });
+        const patientUpdated = await Patient.findByIdAndUpdate(patientId, { individualShare: req.body.individualShare }, { returnDocument: 'after' });
         if (patientUpdated) {
             res.status(200).send({ message: 'individuals share updated' })
             /*if( req.body.updateStatus){
