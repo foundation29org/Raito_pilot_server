@@ -7,7 +7,7 @@ const express = require('express')
 const sanitizeInput = require('./middlewares/sanitizeInput')
 const compression = require('compression');
 const bodyParser = require('body-parser');
-const fileUpload = require('express-fileupload');
+const { limit } = require('./middlewares/ratelimit')
 const app = express()
 app.use(compression());
 const api = require ('./routes')
@@ -29,7 +29,6 @@ app.use(bodyParser.json({limit: '50mb'}))
 // quita claves "$..." de body, query y params: evita inyeccion de operadores de MongoDB
 app.use(sanitizeInput);
 app.use(setCrossDomain);
-app.use(fileUpload());
 
 // use the forward slash with the module api api folder created routes
 app.use('/api',api)
@@ -45,7 +44,7 @@ app.use('/apidoc',express.static('apidoc', {'index': ['index.html']}))
 app.use(express.static(path.join(__dirname, 'dist')));
 //app.use(express.static(path.join(__dirname, 'raito_resources')));
 // Send all other requests to the Angular app
-app.get('*', function (req, res, next) {
+app.get('*', limit(300, 60*1000), function (req, res, next) {
     res.sendFile('dist/index.html', { root: __dirname });
  });
 

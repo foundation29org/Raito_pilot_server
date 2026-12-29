@@ -829,7 +829,7 @@ async function sideeffect (req, res){
 async function saveMassiveDrugs (req, res){
 	let patientId= crypt.decrypt(req.params.patientId);
 	var promises = [];
-	if (req.body.length > 0) {
+	if (Array.isArray(req.body) && req.body.length > 0) {
 		for (var i = 0; i<(req.body).length;i++){
 			var actualdrug = (req.body)[i];
 			promises.push(testOneDrug(actualdrug, patientId));
