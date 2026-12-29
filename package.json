@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node index.js",
     "serve": "nodemon index.js -V",
-    "test": "jasmine",
+    "test": "jasmine \"spec/*.spec.js\"",
     "crondatagroups": "node -e \"require('./controllers/user/patient/export.js').cronSendData()\""
   },
   "author": "LOA",
@@ -28,6 +28,7 @@
     "express": "^4.21.2",
     "express-fileupload": "^1.5.1",
     "express-handlebars": "^8.0.1",
+    "express-rate-limit": "^8.7.6",
     "follow-redirects": "^1.16.1",
     "fs-extra": "^11.2.0",
     "helmet": "^8.0.0",
