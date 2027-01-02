@@ -5,7 +5,11 @@ const users = {
 	u1: { role: 'User', group: 'None' },
 	byId: { role: 'Admin', group: 'g1' },
 	byName: { role: 'Admin', group: 'Group one' },
-	noGroup: { role: 'Admin', group: 'None' }
+	noGroup: { role: 'Admin', group: 'None' },
+	clinical: { role: 'Clinical', group: 'g1' },
+	researcher: { role: 'Researcher', group: 'Group one' },
+	clinicalNoGroup: { role: 'Clinical', group: 'None' },
+	superAdmin: { role: 'SuperAdmin', group: 'None' }
 }
 const patients = { p1: { createdBy: 'u1', group: 'g1' }, p2: { createdBy: 'u2', group: 'g2' }, p3: { createdBy: 'u2', group: null } }
 const groups = { g1: { name: 'Group one' }, g2: { name: 'Group two' } }
@@ -64,6 +68,17 @@ describe('ownership middleware', () => {
 		expect(await patient('byId', 'p1')).toBe('next')
 		expect(await patient('byId', 'p2')).toBe(403)
 		expect(await patient('byId', 'p3')).toBe(403)
+	})
+
+	it('lets clinicians and researchers reach only the patients of their group', async () => {
+		const patient = (user, patientId) => run(owner.ownsPatient, { user, params: { patientId } })
+		for (const user of ['clinical', 'researcher']) {
+			expect(await patient(user, 'p1')).toBe('next')
+			expect(await patient(user, 'p2')).toBe(403)
+			expect(await patient(user, 'p3')).toBe(403)
+		}
+		expect(await patient('clinicalNoGroup', 'p1')).toBe(403)
+		expect(await patient('superAdmin', 'p2')).toBe('next')
 	})
 
 	it('lets each account reach only itself', async () => {
