@@ -16,14 +16,14 @@ const Inmunodeficiencies = require('../models/inmunodeficiencies')
 const crypt = require('../services/crypt')
 
 // auth(roles) solo valida el token y el rol: no que el paciente de la URL sea del usuario.
-// Un usuario con rol "User" solo puede tocar pacientes que ha creado el, y un "Admin" los de su
-// grupo. Los demas roles (investigador, clinico) siguen como antes.
+// Un usuario con rol "User" solo puede tocar pacientes que ha creado el. Un "Admin", un investigador
+// y un clinico, los de su grupo. Solo "SuperAdmin" llega a todos.
 async function isAllowed (userId, patientId) {
 	if (!patientId) return false
 	if (await Patient.exists({ _id: patientId, createdBy: userId })) return true
 	const user = await User.findById(userId).select('role group').lean()
 	if (!user || user.role === 'User') return false
-	if (user.role !== 'Admin') return true
+	if (user.role === 'SuperAdmin') return true
 	const patient = await Patient.findById(patientId).select('group').lean()
 	return !!patient && isOwnGroup(user, patient.group)
 }
